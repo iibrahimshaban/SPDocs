@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITI Examination System - Database Procedures Documentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-bg: #0a0e17;
+            --color-surface: #151b2b;
+            --color-surface-hover: #1d2536;
+            --color-accent: #4a9eff;
+            --color-accent-dim: #2d5a8f;
+            --color-success: #00d4aa;
+            --color-warning: #ffb84d;
+            --color-danger: #ff6b6b;
+            --color-text: #e8edf4;
+            --color-text-dim: #8b94a8;
+            --color-border: #2a3447;
+            
+            --font-main: 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(10, 14, 23, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--color-border);
+            padding: 1.5rem 0;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--color-accent), var(--color-success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .header-nav a {
+            color: var(--color-text-dim);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .header-nav a:hover {
+            color: var(--color-accent);
+        }
+
+        .header-nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--color-accent);
+            transition: width 0.3s ease;
+        }
+
+        .header-nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 6rem 2rem 4rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(74, 158, 255, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.5; }
+            50% { transform: translateX(-50%) scale(1.1); opacity: 0.8; }
+        }
+
+        .hero-content {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.03em;
+        }
+
+        .hero h1 .highlight {
+            background: linear-gradient(135deg, var(--color-accent), var(--color-success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--color-text-dim);
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            line-height: 1.7;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 3rem;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--color-accent);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--color-text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+        }
+
+        /* Search Bar */
+        .search-section {
+            margin-bottom: 3rem;
+            animation: fadeInUp 0.8s ease-out 0.6s both;
+        }
+
+        .search-wrapper {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1.5rem 1rem 3.5rem;
+            background: var(--color-surface);
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            color: var(--color-text);
+            font-size: 1rem;
+            font-family: var(--font-main);
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 4px rgba(74, 158, 255, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--color-text-dim);
+            pointer-events: none;
+        }
+
+        /* Category Tabs */
+        .category-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+            animation: fadeInUp 0.8s ease-out 0.8s both;
+        }
+
+        .category-tab {
+            padding: 0.75rem 1.5rem;
+            background: var(--color-surface);
+            border: 2px solid var(--color-border);
+            border-radius: 8px;
+            color: var(--color-text-dim);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        .category-tab:hover {
+            background: var(--color-surface-hover);
+            border-color: var(--color-accent-dim);
+        }
+
+        .category-tab.active {
+            background: var(--color-accent);
+            border-color: var(--color-accent);
+            color: var(--color-bg);
+        }
+
+        /* Procedure Cards */
+        .procedures-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .procedure-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out both;
+        }
+
+        .procedure-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--color-accent);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .procedure-card:hover {
+            border-color: var(--color-accent-dim);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .procedure-card:hover::before {
+            transform: scaleY(1);
+        }
+
+        .procedure-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .procedure-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--color-text);
+            font-family: var(--font-mono);
+            word-break: break-word;
+        }
+
+        .procedure-type {
+            padding: 0.25rem 0.75rem;
+            background: rgba(74, 158, 255, 0.15);
+            color: var(--color-accent);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .procedure-type.insert { background: rgba(0, 212, 170, 0.15); color: var(--color-success); }
+        .procedure-type.update { background: rgba(255, 184, 77, 0.15); color: var(--color-warning); }
+        .procedure-type.delete { background: rgba(255, 107, 107, 0.15); color: var(--color-danger); }
+
+        .procedure-description {
+            color: var(--color-text-dim);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .procedure-params {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .param-badge {
+            padding: 0.4rem 0.8rem;
+            background: rgba(139, 148, 168, 0.1);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+            color: var(--color-text-dim);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 23, 0.95);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal-content {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideUp 0.4s ease-out;
+        }
+
+        @keyframes modalSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            padding: 2rem;
+            border-bottom: 1px solid var(--color-border);
+            position: sticky;
+            top: 0;
+            background: var(--color-surface);
+            z-index: 10;
+        }
+
+        .modal-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--color-text);
+            font-family: var(--font-mono);
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            color: var(--color-text-dim);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--color-danger);
+            border-color: var(--color-danger);
+            color: white;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .detail-section {
+            margin-bottom: 2rem;
+        }
+
+        .detail-label {
+            font-size: 0.85rem;
+            color: var(--color-text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .detail-value {
+            color: var(--color-text);
+            line-height: 1.7;
+        }
+
+        .param-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.5rem;
+        }
+
+        .param-table th {
+            text-align: left;
+            padding: 0.75rem;
+            background: var(--color-bg);
+            color: var(--color-text-dim);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .param-table td {
+            padding: 0.75rem;
+            border-top: 1px solid var(--color-border);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+        }
+
+        .code-block {
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin-top: 0.5rem;
+            position: relative;
+        }
+
+        .code-block pre {
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: var(--color-text);
+        }
+
+        .keyword { color: #ff79c6; }
+        .string { color: #50fa7b; }
+        .comment { color: var(--color-text-dim); }
+        .function { color: var(--color-accent); }
+
+        .copy-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.5rem 1rem;
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-family: var(--font-main);
+        }
+
+        .copy-btn:hover {
+            background: var(--color-accent-dim);
+        }
+
+        .copy-btn.copied {
+            background: var(--color-success);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--color-surface);
+            border-top: 1px solid var(--color-border);
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer p {
+            color: var(--color-text-dim);
+            font-size: 0.9rem;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--color-bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--color-border);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--color-accent-dim);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            .procedures-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .category-tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+            }
+
+            .header-nav {
+                display: none;
+            }
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--color-text-dim);
+        }
+
+        .no-results-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">ITI ExamSys</div>
+            <nav class="header-nav">
+                <a href="#overview">Overview</a>
+                <a href="#procedures">Procedures</a>
+                <a href="#schema">Schema</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Database <span class="highlight">Procedures</span> Documentation</h1>
+            <p>Comprehensive documentation for ITI Examination System stored procedures. Manage organizational structure, users, exams, and grading with robust, transaction-safe operations.</p>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number">55+</span>
+                    <span class="stat-label">Procedures</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">6</span>
+                    <span class="stat-label">Categories</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">100%</span>
+                    <span class="stat-label">Transaction Safe</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Search -->
+        <section class="search-section">
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" class="search-input" placeholder="Search procedures by name, description, or parameters...">
+            </div>
+        </section>
+
+        <!-- Category Tabs -->
+        <div class="category-tabs">
+            <button class="category-tab active" data-category="all">All Procedures</button>
+            <button class="category-tab" data-category="insert">Insert Operations</button>
+            <button class="category-tab" data-category="select">Select & Search</button>
+            <button class="category-tab" data-category="update">Update Operations</button>
+            <button class="category-tab" data-category="delete">Delete Operations</button>
+            <button class="category-tab" data-category="system">System Flow</button>
+        </div>
+
+        <!-- Procedures Grid -->
+        <div class="procedures-grid" id="proceduresGrid"></div>
+
+        <!-- No Results -->
+        <div class="no-results" id="noResults" style="display: none;">
+            <div class="no-results-icon">🔍</div>
+            <h3>No procedures found</h3>
+            <p>Try adjusting your search or filter criteria</p>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal" id="procedureModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2026 ITI Examination System. Database Documentation v1.0</p>
+        </div>
+    </footer>
+
+    <script>
+        // Procedure data
+        const sqlBodies = {
+          "SP_UpdateBranch": "CREATE OR ALTER PROCEDURE dbo.SP_UpdateBranch\n    @BranchId   INT,\n    @Name       NVARCHAR(200) = NULL,\n    @ManagerId  INT           = NULL,\n    @IsActive   BIT           = NULL\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        UPDATE Branches\n        SET Name      = ISNULL(@Name,     Name),\n            ManagerId = ISNULL(@ManagerId, ManagerId),\n            IsActive  = ISNULL(@IsActive, IsActive)\n        WHERE Id = @BranchId;\n\n        IF @@ROWCOUNT = 0\n            THROW 50001, 'Branch not found or already deleted.', 1;\n    END TRY\n    BEGIN CATCH\n        THROW;   -- just re-throw \u2192 caller gets real error info\n    END CATCH\nEND",
+          "SP_UpdateTrack": "CREATE OR ALTER PROCEDURE dbo.SP_UpdateTrack\n    @TrackId      INT,\n    @Title        NVARCHAR(MAX) = NULL,\n    @Description  NVARCHAR(MAX) = NULL,\n    @IsActive     BIT           = NULL\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        UPDATE Tracks\n        SET Title       = ISNULL(@Title,       Title),\n            Description = ISNULL(@Description, Description),\n            IsActive    = ISNULL(@IsActive,    IsActive)\n        WHERE Id = @TrackId;\n\n        IF @@ROWCOUNT = 0\n            THROW 50001, 'Track not found.', 1;\n    END TRY\n    BEGIN CATCH\n        THROW;     -- preserves original error info\n    END CATCH\nEND",
+          "SP_UpdateCourse": "CREATE OR ALTER PROCEDURE dbo.SP_UpdateCourse\n    @CourseId    INT,\n    @Title       NVARCHAR(200) = NULL,\n    @CourseCode  NVARCHAR(MAX) = NULL,\n    @IsActive    BIT           = NULL,\n    @TrackId     INT           = NULL\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        -- Business rule: prevent update if course already has exams\n        IF EXISTS (SELECT 1 FROM Exams WHERE CourseId = @CourseId)\n            THROW 50002, 'Cannot update course after exams are created.', 1;\n\n        UPDATE Courses\n        SET Title      = ISNULL(@Title,      Title),\n            CourseCode = ISNULL(@CourseCode, CourseCode),\n            IsActive   = ISNULL(@IsActive,   IsActive),\n            TrackId    = ISNULL(@TrackId,    TrackId)\n        WHERE Id = @CourseId;\n\n        IF @@ROWCOUNT = 0\n            THROW 50001, 'Course not found.', 1;\n    END TRY\n    BEGIN CATCH\n        THROW;     -- re-throw with original error details\n    END CATCH\nEND",
+          "SP_UpdateTopic": "CREATE OR ALTER PROCEDURE dbo.SP_UpdateTopic\n    @TopicId     INT,\n    @Title       NVARCHAR(MAX) = NULL,\n    @Order       INT           = NULL,\n    @IsRequired  BIT           = NULL,\n    @IsActive    BIT           = NULL\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        UPDATE Topics\n        SET Title      = ISNULL(@Title,      Title),\n            [Order]    = ISNULL(@Order,      [Order]),\n            IsRequired = ISNULL(@IsRequired, IsRequired),\n            IsActive   = ISNULL(@IsActive,   IsActive)\n        WHERE Id = @TopicId;\n\n        IF @@ROWCOUNT = 0\n            THROW 50001, 'Topic not found.', 1;\n    END TRY\n    BEGIN CATCH\n        THROW;\n    END CATCH\nEND",
+          "SP_UpdateInstructor": "CREATE OR ALTER PROCEDURE dbo.SP_UpdateInstructor\n    @InstructorId INT,\n    @FirstName    NVARCHAR(100) = NULL,\n    @LastName     NVARCHAR(100) = NULL,\n    @BranchId     INT           = NULL\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        UPDATE Instructors\n        SET FirstName = ISNULL(@FirstName, FirstName),\n            LastName  = ISNULL(@LastName,  LastName),\n            BranchId  = ISNULL(@BranchId,  BranchId)\n        WHERE Id = @InstructorId;\n\n        IF @@ROWCOUNT = 0\n            THROW 50001, 'Instructor not found.', 1;\n    END TRY\n    BEGIN CATCH\n        THROW;\n    END CATCH\nEND",
+          "SP_UpdateStudent": "CREATE OR ALTER PROCEDURE dbo.SP_UpdateStudent\n    @StudentId   INT,\n    @FirstName   NVARCHAR(100) = NULL,\n    @LastName    NVARCHAR(100) = NULL,\n    @TrackId     INT           = NULL\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        -- Business rule: prevent track change if student has submissions\n        IF EXISTS (SELECT 1 FROM Submissions WHERE StudentId = @StudentId)\n            THROW 50002, 'Cannot change track after student has exam submissions.', 1;\n\n        UPDATE Students\n        SET FirstName = ISNULL(@FirstName, FirstName),\n            LastName  = ISNULL(@LastName,  LastName),\n            TrackId   = ISNULL(@TrackId,   TrackId)\n        WHERE Id = @StudentId;\n\n        IF @@ROWCOUNT = 0\n            THROW 50001, 'Student not found.', 1;\n    END TRY\n    BEGIN CATCH\n        THROW;\n    END CATCH\nEND",
+          "SP_UpdateInstructorRoleInCourse": "CREATE OR ALTER PROCEDURE  dbo.SP_UpdateInstructorRoleInCourse\n    @CourseId INT,\n    @InstructorId INT,\n    @Role NVARCHAR(MAX)\nAS\nBEGIN\n    UPDATE CourseInstructors\n    SET Role = @Role\n    WHERE CourseId = @CourseId\n      AND InstructorId = @InstructorId;\nEND",
+          "SP_UpdateExam": "CREATE OR ALTER PROCEDURE dbo.SP_UpdateExam\n    @ExamId    INT,\n    @Title     NVARCHAR(200) = NULL,\n    @Duration  INT           = NULL\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        UPDATE Exams\n        SET Title            = ISNULL(@Title,     Title),\n            DurationInMinutes = ISNULL(@Duration, DurationInMinutes)\n        WHERE Id = @ExamId;\n\n        IF @@ROWCOUNT = 0\n            THROW 50001, 'Exam not found.', 1;\n    END TRY\n    BEGIN CATCH\n        THROW;\n    END CATCH\nEND",
+          "SP_UpdateQuestion": "CREATE OR ALTER PROCEDURE dbo.SP_UpdateQuestion\n    @QuestionId INT,\n    @Body       NVARCHAR(2000) = NULL,\n    @Points     INT            = NULL\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        UPDATE Questions\n        SET Body   = ISNULL(@Body,   Body),\n            Points = ISNULL(@Points, Points)\n        WHERE Id = @QuestionId;\n\n        IF @@ROWCOUNT = 0\n            THROW 50001, 'Question not found.', 1;\n    END TRY\n    BEGIN CATCH\n        THROW;\n    END CATCH\nEND",
+          "SP_UpdateChoice": "CREATE OR ALTER PROCEDURE dbo.SP_UpdateChoice\n    @ChoiceId   INT,\n    @Body       NVARCHAR(MAX) = NULL,\n    @IsCorrect  BIT           = NULL\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        UPDATE Choices\n        SET Body      = ISNULL(@Body,      Body),\n            IsCorrect = ISNULL(@IsCorrect, IsCorrect)\n        WHERE Id = @ChoiceId;\n\n        IF @@ROWCOUNT = 0\n            THROW 50001, 'Choice not found.', 1;\n    END TRY\n    BEGIN CATCH\n        THROW;\n    END CATCH\nEND",
+          "SP_AddBranch": "CREATE OR ALTER PROCEDURE dbo.SP_AddBranch\n    @Name NVARCHAR(200),\n    @ManagerId INT,\n    @IsActive BIT = 1,\n    @NewId INT OUTPUT\nAS\nBEGIN\n    BEGIN TRY\n        INSERT INTO Branches (Name, ManagerId, IsActive) \n        VALUES (@Name, @ManagerId, @IsActive);\n\n        SET @NewId = CAST(SCOPE_IDENTITY() AS INT);\n    END TRY\n    BEGIN CATCH\n        SET @NewId = NULL;\n        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();\n        RAISERROR('Failed to add branch: %s', 16, 1, @ErrorMessage);\n    END CATCH\nEND",
+          "SP_AddTrack": "CREATE OR ALTER PROCEDURE dbo.SP_AddTrack\n    @Title NVARCHAR(MAX),\n    @Description NVARCHAR(MAX) = NULL, \n    @IsActive BIT = 1, \n    @NewId INT OUTPUT\nAS\nBEGIN\n    BEGIN TRY\n        INSERT INTO Tracks (Title, Description, IsActive) \n        VALUES (@Title, @Description, @IsActive);\n\n        SET @NewId = CAST(SCOPE_IDENTITY() AS INT);\n    END TRY\n    BEGIN CATCH\n        SET @NewId = NULL;  -- Reset output\n        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();\n        RAISERROR('Failed to add track: %s', 16, 1, @ErrorMessage);\n    END CATCH\nEND",
+          "SP_AddCourse": "CREATE OR ALTER PROCEDURE dbo.SP_AddCourse\n    @Title NVARCHAR(200),\n    @CourseCode NVARCHAR(MAX) = NULL, \n    @IsActive BIT = 1, \n    @TrackId INT = NULL,\n    @NewId INT OUTPUT\nAS\nBEGIN\n    BEGIN TRY\n        INSERT INTO Courses (Title, CourseCode, IsActive, TrackId) \n        VALUES (@Title, @CourseCode, @IsActive, @TrackId);\n\n        SET @NewId = CAST(SCOPE_IDENTITY() AS INT);\n    END TRY\n    BEGIN CATCH\n        SET @NewId = NULL;\n        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();\n        RAISERROR('Failed to add course: %s', 16, 1, @ErrorMessage);\n    END CATCH\nEND",
+          "SP_AddTopic": "CREATE OR ALTER PROCEDURE dbo.SP_AddTopic\n    @Title NVARCHAR(MAX),\n    @CourseId INT,\n    @Order INT = 0,\n    @IsRequired BIT = 1,\n    @NewId INT OUTPUT\nAS\nBEGIN\n    BEGIN TRY\n        INSERT INTO Topics (Title, CourseId, [Order], IsRequired, IsActive) \n        VALUES (@Title, @CourseId, @Order, @IsRequired, 1);\n\n        SET @NewId = CAST(SCOPE_IDENTITY() AS INT);\n    END TRY\n    BEGIN CATCH\n        SET @NewId = NULL;\n        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();\n        RAISERROR('Failed to add topic: %s', 16, 1, @ErrorMessage);\n    END CATCH\nEND",
+          "SP_AddInstructor": "CREATE OR ALTER PROCEDURE dbo.SP_AddInstructor\n    @FirstName NVARCHAR(100), \n    @LastName NVARCHAR(100), \n    @BranchId INT,\n    @NewId INT OUTPUT\nAS\nBEGIN\n    BEGIN TRY\n        INSERT INTO Instructors (FirstName, LastName, BranchId) \n        VALUES (@FirstName, @LastName, @BranchId);\n\n        SET @NewId = CAST(SCOPE_IDENTITY() AS INT);\n    END TRY\n    BEGIN CATCH\n        SET @NewId = NULL;\n        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();\n        RAISERROR('Failed to add instructor: %s', 16, 1, @ErrorMessage);\n    END CATCH\nEND",
+          "SP_AddStudent": "CREATE OR ALTER PROCEDURE dbo.SP_AddStudent\n    @BranchId INT, \n    @TrackId INT = NULL, \n    @FirstName NVARCHAR(100), \n    @LastName NVARCHAR(100), \n    @EnrollmentDate DATE, \n    @NewId INT OUTPUT\nAS\nBEGIN\n    BEGIN TRY\n        INSERT INTO Students (BranchId, TrackId, FirstName, LastName, EnrollmentDate) \n        VALUES (@BranchId, @TrackId, @FirstName, @LastName, @EnrollmentDate);\n\n        SET @NewId = CAST(SCOPE_IDENTITY() AS INT);\n    END TRY\n    BEGIN CATCH\n        SET @NewId = NULL;\n        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();\n        RAISERROR('Failed to add student: %s', 16, 1, @ErrorMessage);\n    END CATCH\nEND",
+          "SP_EnrollStudent": "CREATE OR ALTER PROCEDURE dbo.SP_EnrollStudent\n    @StudentId INT, \n    @CourseId INT, \n    @Status NVARCHAR(100) = 'Enrolled'\nAS\nBEGIN\n    BEGIN TRY\n        INSERT INTO StudentCourses (StudentId, CourseId, StartDate, Status) \n        VALUES (@StudentId, @CourseId, SYSDATETIME(), @Status);\n    END TRY\n    BEGIN CATCH\n        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();\n        RAISERROR('Failed to enroll student: %s', 16, 1, @ErrorMessage);\n    END CATCH\nEND",
+          "SP_AssignInstructorToCourse": "CREATE OR ALTER PROCEDURE dbo.SP_AssignInstructorToCourse\n    @CourseId INT, \n    @InstructorId INT, \n    @Role NVARCHAR(MAX) = NULL\nAS\nBEGIN\n    BEGIN TRY\n        INSERT INTO CourseInstructors (CourseId, InstructorId, Role, AssignedAt, HadLeft) \n        VALUES (@CourseId, @InstructorId, @Role, SYSDATETIME(), 0);\n    END TRY\n    BEGIN CATCH\n        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();\n        RAISERROR('Failed to assign instructor to course: %s', 16, 1, @ErrorMessage);\n    END CATCH\nEND",
+          "SP_AssignTrackToBranch": "CREATE OR ALTER PROCEDURE dbo.SP_AssignTrackToBranch\n    @BranchId INT, \n    @TrackId INT, \n    @NumberOfStudents INT = 0\nAS\nBEGIN\n    BEGIN TRY\n        INSERT INTO BranchTracks (BranchId, TrackId, CreationDate, IsCurrentlyOffered, NumberOfStudents) \n        VALUES (@BranchId, @TrackId, SYSDATETIME(), 1, @NumberOfStudents);\n    END TRY\n    BEGIN CATCH\n        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();\n        RAISERROR('Failed to assign track to branch: %s', 16, 1, @ErrorMessage);\n    END CATCH\nEND",
+          "SP_AddQuestionToBank": "CREATE OR ALTER PROCEDURE dbo.SP_AddQuestionToBank\n    @Body NVARCHAR(2000),\n    @Type NVARCHAR(10),\n    @Points INT = 0,\n    @NewId INT OUTPUT\nAS\nBEGIN\n    BEGIN TRY\n        INSERT INTO Questions (Body, [Type], Points, CreatedAt, IsActive) \n        VALUES (@Body, @Type, @Points, GETDATE(), 1);\n\n        SET @NewId = CAST(SCOPE_IDENTITY() AS INT);\n    END TRY\n    BEGIN CATCH\n        SET @NewId = NULL;  -- Reset output\n        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();\n        RAISERROR('Failed to add question: %s', 16, 1, @ErrorMessage);\n    END CATCH\nEND",
+          "SP_AddChoice": "CREATE OR ALTER PROCEDURE dbo.SP_AddChoice\n    @QuestionId INT, \n    @Body NVARCHAR(MAX),\n    @IsCorrect BIT = 0\nAS\nBEGIN\n    BEGIN TRY\n        INSERT INTO Choices (QuestionId, Body, IsCorrect) \n        VALUES (@QuestionId, @Body, @IsCorrect);\n    END TRY\n    BEGIN CATCH\n        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();\n        RAISERROR('Failed to add choice: %s', 16, 1, @ErrorMessage);\n    END CATCH\nEND",
+          "SP_CreateManualExam": "CREATE OR ALTER PROCEDURE dbo.SP_CreateManualExam\n    @CourseId INT, \n    @Title NVARCHAR(200), \n    @Duration INT, \n    @Points INT,\n    @NewExamId INT OUTPUT\nAS\nBEGIN\n    BEGIN TRY\n        INSERT INTO Exams (CourseId, Title, DurationInMinutes, TotalPoints, IsRandomized, IsPublished, CreatedAt) \n        VALUES (@CourseId, @Title, @Duration, @Points, 0, 1, GETDATE());\n\n        SET @NewExamId = CAST(SCOPE_IDENTITY() AS INT);\n    END TRY\n    BEGIN CATCH\n        SET @NewExamId = NULL;  -- Reset output\n        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();\n        RAISERROR('Failed to create exam: %s', 16, 1, @ErrorMessage);\n    END CATCH\nEND",
+          "SP_GenerateRandomExam": "CREATE OR ALTER PROCEDURE dbo.SP_GenerateRandomExam\n    @CourseId INT, \n    @Title NVARCHAR(200), \n    @TF_Count INT,              \n    @MCQ_Count INT,             \n    @Duration INT, \n    @NewExamId INT OUTPUT\nAS\nBEGIN\n    BEGIN TRY\n        BEGIN TRANSACTION;\n\n        -- Create the Exam\n        INSERT INTO Exams (CourseId, Title, DurationInMinutes, TotalPoints, IsRandomized, IsPublished, CreatedAt) \n        VALUES (@CourseId, @Title, @Duration, 0, 1, 1, GETDATE());\n\n        SET @NewExamId = CAST(SCOPE_IDENTITY() AS INT);\n\n        -- Copy random questions into the new Exam\n        INSERT INTO Questions (ExamId, Body, [Type], Points, CreatedAt, IsActive)\n        SELECT @NewExamId, Body, [Type], Points, GETDATE(), 1 FROM (\n            SELECT TOP (@TF_Count) Body, [Type], Points \n            FROM Questions WHERE ExamId IS NULL AND [Type] = 'TF' ORDER BY NEWID()\n            UNION ALL\n            SELECT TOP (@MCQ_Count) Body, [Type], Points \n            FROM Questions WHERE ExamId IS NULL AND [Type] = 'MCQ' ORDER BY NEWID()\n        ) AS RandomPool;\n\n        -- Copy choices related to those specific questions\n        INSERT INTO Choices (QuestionId, Body, IsCorrect)\n        SELECT NewQ.Id, OldC.Body, OldC.IsCorrect \n        FROM Choices OldC \n        JOIN Questions OldQ ON OldC.QuestionId = OldQ.Id \n        JOIN Questions NewQ ON OldQ.Body = NewQ.Body \n        WHERE NewQ.ExamId = @NewExamId AND OldQ.ExamId IS NULL;\n\n        -- Update the total points\n        UPDATE Exams \n        SET TotalPoints = (SELECT SUM(Points) FROM Questions WHERE ExamId = @NewExamId) \n        WHERE Id = @NewExamId;\n\n        COMMIT TRANSACTION;\n    END TRY\n    BEGIN CATCH\n        -- Rollback on error\n        IF @@TRANCOUNT > 0\n            ROLLBACK TRANSACTION;\n\n        SET @NewExamId = NULL;\n\n        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();\n        RAISERROR('Failed to generate random exam: %s', 16, 1, @ErrorMessage);\n    END CATCH\nEND",
+          "SP_SubmitExamAnswers": "CREATE OR ALTER PROCEDURE dbo.SP_SubmitExamAnswers\n    @ExamId        INT,\n    @StudentId     INT,\n    @Answers       dbo.StudentAnswerType READONLY,\n    @StartTime     DATETIME2,\n    @EndTime       DATETIME2,\n    @SubmissionId  BIGINT OUTPUT\nAS\nBEGIN\n    SET NOCOUNT ON;\n    SET @SubmissionId = NULL;\n\n    BEGIN TRY\n        BEGIN TRANSACTION;\n\n        -- 1. Record the submission attempt\n        INSERT INTO Submissions \n            (StudentId, ExamId, StartTime, SubmittedAt, DurationTakenSeconds, IsCorrective)\n        VALUES \n            (@StudentId, \n             @ExamId, \n             @StartTime, \n             @EndTime, \n             DATEDIFF(SECOND, @StartTime, @EndTime), \n             0);\n\n        SET @SubmissionId = SCOPE_IDENTITY();\n\n        -- 2. Insert student answers and auto-grade immediately\n        INSERT INTO StudentAnswers \n            (SubmissionId, QuestionId, SelectedChoiceId, Point)\n        SELECT\n            @SubmissionId,\n            A.QuestionId,\n            A.SelectedChoiceId,\n            CASE WHEN C.IsCorrect = 1 THEN Q.Points ELSE 0 END\n        FROM @Answers A\n        JOIN Questions Q ON A.QuestionId = Q.Id\n        JOIN Choices C ON A.SelectedChoiceId = C.Id;\n\n        -- Optional: check if any rows were inserted\n        IF @@ROWCOUNT = 0\n            THROW 50001, 'No answers were inserted. Check submitted data.', 1;\n\n        COMMIT TRANSACTION;\n    END TRY\n    BEGIN CATCH\n        IF @@TRANCOUNT > 0\n            ROLLBACK TRANSACTION;\n\n        SET @SubmissionId = NULL;\n\n        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();\n        RAISERROR('Failed to submit exam answers: %s', 16, 1, @ErrorMessage);\n    END CATCH\nEND",
+          "SP_SubmitCorrectiveAttempt": "CREATE OR ALTER PROCEDURE dbo.SP_SubmitCorrectiveAttempt\n    @ExamId        INT,\n    @StudentId     INT,\n    @Answers       dbo.StudentAnswerType READONLY,\n    @StartTime     DATETIME2,\n    @EndTime       DATETIME2,\n    @SubmissionId  BIGINT OUTPUT\nAS\nBEGIN\n    SET NOCOUNT ON;\n    SET @SubmissionId = NULL;\n\n    BEGIN TRY\n        BEGIN TRANSACTION;\n\n        -- 1. Insert submission\n        INSERT INTO Submissions \n            (StudentId, ExamId, StartTime, SubmittedAt, DurationTakenSeconds, IsCorrective)\n        VALUES \n            (@StudentId, @ExamId, @StartTime, @EndTime, \n             DATEDIFF(SECOND, @StartTime, @EndTime), 1);\n\n        SET @SubmissionId = SCOPE_IDENTITY();\n\n        -- 2. Insert answers + calculate points immediately\n        INSERT INTO StudentAnswers \n            (SubmissionId, QuestionId, SelectedChoiceId, Point)\n            -- Add AnsweredAt here if the column exists in your table\n        SELECT \n            @SubmissionId,\n            A.QuestionId,\n            A.SelectedChoiceId,\n            CASE WHEN C.IsCorrect = 1 THEN Q.Points ELSE 0 END\n            -- , SYSDATETIME()   \u2190 uncomment only if AnsweredAt column exists\n        FROM @Answers A\n        JOIN Questions Q ON A.QuestionId = Q.Id\n        JOIN Choices   C ON A.SelectedChoiceId = C.Id;\n\n        COMMIT TRANSACTION;\n    END TRY\n    BEGIN CATCH\n        IF @@TRANCOUNT > 0\n            ROLLBACK TRANSACTION;\n\n        SET @SubmissionId = NULL;\n        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();\n        RAISERROR('Failed to submit corrective attempt: %s', 16, 1, @ErrorMessage);\n    END CATCH\nEND",
+          "SelectBranch": "CREATE OR ALTER PROCEDURE dbo.SelectBranchTracks\n    @MinStudents INT = NULL,  -- Minimum number of students (optional)\n    @MaxStudents INT = NULL   -- Maximum number of students (optional)\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT \n        BT.Id,\n        BT.BranchId,\n        B.Name AS BranchName,\n        BT.TrackId,\n        T.Title AS TrackName,\n        BT.CreationDate,\n        BT.IsCurrentlyOffered,\n        BT.NumberOfStudents\n    FROM BranchTracks BT\n    INNER JOIN Branches B ON BT.BranchId = B.Id\n    INNER JOIN Tracks T ON BT.TrackId = T.Id\n    WHERE (@MinStudents IS NULL OR BT.NumberOfStudents >= @MinStudents)\n      AND (@MaxStudents IS NULL OR BT.NumberOfStudents <= @MaxStudents)\n    ORDER BY BT.BranchId, BT.TrackId;\nEND",
+          "SearchTracks": "CREATE OR ALTER PROCEDURE SearchTracks\n    @Title NVARCHAR(200) = NULL,\n    @DurationMonths INT = NULL\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT \n        Id,\n        Title,\n        Description,\n        DurationMonths,\n        TotalCourses,\n        TotalHours,\n        IsActive\n    FROM Tracks\n    WHERE\n        IsActive = 1\n        AND (@DurationMonths IS NULL OR DurationMonths = @DurationMonths)\n        AND (@Title IS NULL OR Title LIKE '%' + @Title + '%')\n    ORDER BY Id;\nEND;",
+          "SelectBranchTracks": "CREATE OR ALTER PROCEDURE dbo.SelectBranchTracks\n    @MinStudents INT = NULL,  -- Minimum number of students (optional)\n    @MaxStudents INT = NULL   -- Maximum number of students (optional)\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT \n        BT.Id,\n        BT.BranchId,\n        B.Name AS BranchName,\n        BT.TrackId,\n        T.Title AS TrackName,\n        BT.CreationDate,\n        BT.IsCurrentlyOffered,\n        BT.NumberOfStudents\n    FROM BranchTracks BT\n    INNER JOIN Branches B ON BT.BranchId = B.Id\n    INNER JOIN Tracks T ON BT.TrackId = T.Id\n    WHERE (@MinStudents IS NULL OR BT.NumberOfStudents >= @MinStudents)\n      AND (@MaxStudents IS NULL OR BT.NumberOfStudents <= @MaxStudents)\n    ORDER BY BT.BranchId, BT.TrackId;\nEND",
+          "SelectInstructors": "CREATE OR ALTER PROCEDURE dbo.SelectInstructors\n    @Keyword NVARCHAR(100) = NULL,   -- keyword to search in Qualification\n    @MinSalary DECIMAL(8,2) = NULL,  -- minimum salary filter\n    @MaxSalary DECIMAL(8,2) = NULL   -- maximum salary filter\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT \n        Id,\n        FirstName,\n        LastName,\n        BranchId,\n        JobTitles,\n        Salary,\n        Gender,\n        HireDate,\n        DateOfBirth,\n        Qualification\n    FROM dbo.Instructors\n    WHERE (@Keyword IS NULL OR Qualification LIKE '%' + @Keyword + '%')\n      AND (@MinSalary IS NULL OR Salary >= @MinSalary)\n      AND (@MaxSalary IS NULL OR Salary <= @MaxSalary)\n    ORDER BY LastName, FirstName;\nEND\n\n go\n\n --for studnet",
+          "SelectStudents": "CREATE OR ALTER PROCEDURE dbo.SelectStudents\n    @Status NVARCHAR(MAX) = NULL  -- filter by status, e.g., 'Active'\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT \n        Id,\n        BranchId,\n        TrackId,\n        FirstName,\n        LastName,\n        Gender,\n        DateOfBirth,\n        EnrollmentDate,\n        Status,\n        GraduationDate\n    FROM dbo.Students\n    WHERE (@Status IS NULL OR Status = @Status)\n    ORDER BY BranchId, TrackId, LastName, FirstName;\nEND",
+          "SelectCourses": "CREATE OR ALTER PROCEDURE dbo.SelectCourses\n    @TitleKeyword NVARCHAR(200) = NULL,  -- word to search in title\n    @TrackId INT = NULL                  -- filter by track\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT\n        Id,\n        CourseCode,\n        Title,\n        Description,\n        DurationDays,\n        IsActive,\n        TrackId\n    FROM dbo.Courses\n    WHERE\n        (@TitleKeyword IS NULL \n            OR Title LIKE '%' + @TitleKeyword + '%')\n    AND\n        (@TrackId IS NULL \n            OR TrackId = @TrackId)\n    ORDER BY TrackId, Title;\nEND",
+          "SelectStudentCourses": "CREATE OR ALTER PROCEDURE dbo.SelectStudentCourses\n    @MinFinalGrade DECIMAL(5,2) = NULL  -- optional filter\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT \n        sc.Id,\n        sc.StudentId,\n        s.FirstName + ' ' + s.LastName AS StudentName,\n        sc.CourseId,\n        c.Title AS CourseTitle,\n        sc.StartDate,\n        sc.Status,\n        sc.CourseworkGrade,\n        sc.ExamGrade,\n        sc.FinalGrade,\n        sc.CompletionDate,\n        sc.Notes,\n        sc.Certificated\n    FROM dbo.StudentCourses sc\n    INNER JOIN dbo.Students s ON sc.StudentId = s.Id\n    INNER JOIN dbo.Courses c ON sc.CourseId = c.Id\n    WHERE (@MinFinalGrade IS NULL OR sc.FinalGrade >= @MinFinalGrade)\n    ORDER BY sc.StudentId, sc.StartDate;\nEND",
+          "SelectCourseInstructors": "CREATE OR ALTER PROCEDURE dbo.SelectCourseInstructors\n    @RoleFilter NVARCHAR(MAX) = NULL  -- optional, can use partial role match\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT\n        ci.Id,\n        ci.CourseId,\n        c.Title AS CourseTitle,\n        ci.InstructorId,\n        i.FirstName + ' ' + i.LastName AS InstructorName,\n        ci.Role,\n        ci.AssignedAt,\n        ci.HadLeft\n    FROM dbo.CourseInstructors ci\n    INNER JOIN dbo.Courses c ON ci.CourseId = c.Id\n    INNER JOIN dbo.Instructors i ON ci.InstructorId = i.Id\n    WHERE (@RoleFilter IS NULL OR ci.Role LIKE '%' + @RoleFilter + '%')\n    ORDER BY ci.AssignedAt DESC;\nEND",
+          "SelectExams": "CREATE OR ALTER PROCEDURE dbo.SelectExams\n    @TitleFilter NVARCHAR(200) = NULL   -- partial title search\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT\n        e.Id,\n        e.CourseId,\n        c.Title        AS CourseTitle,\n        e.Title        AS ExamTitle,\n        e.DurationInMinutes,\n        e.TotalPoints,\n        e.IsRandomized,\n        e.IsPublished,\n        e.CreatedBy,\n        e.CreatedAt\n    FROM dbo.Exams e\n    LEFT JOIN dbo.Courses c \n        ON e.CourseId = c.Id\n    WHERE\n        (@TitleFilter IS NULL \n         OR e.Title LIKE '%' + @TitleFilter + '%')\n    ORDER BY e.CreatedAt DESC;\nEND",
+          "SelectQuestions": "CREATE OR ALTER PROCEDURE dbo.SelectQuestions\n    @TypeFilter NVARCHAR(10) = NULL   -- e.g. 'MCQ', 'TF'\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT\n        q.Id,\n        q.ExamId,\n        e.Title        AS ExamTitle,\n        q.Body,\n        q.Type,\n        q.Points,\n        q.CreatedAt,\n        q.IsActive,\n        q.CorrectAnswer\n    FROM dbo.Questions q\n    INNER JOIN dbo.Exams e\n        ON q.ExamId = e.Id\n    WHERE\n        (@TypeFilter IS NULL\n         OR q.Type LIKE '%' + @TypeFilter + '%')\n    ORDER BY q.CreatedAt DESC;\nEND",
+          "SelectChoices": "CREATE OR ALTER PROCEDURE dbo.SelectChoices\n    @QuestionId INT = NULL,\n    @ExamId     INT = NULL\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT\n        c.Id,\n        c.QuestionId,\n        q.ExamId,\n        q.Body        AS QuestionBody,\n        c.Body        AS ChoiceBody,\n        c.ChoiceLetter,\n        c.DisplayOrder,\n        c.IsCorrect\n    FROM dbo.Choices c\n    INNER JOIN dbo.Questions q\n        ON c.QuestionId = q.Id\n    WHERE\n        (@QuestionId IS NULL OR c.QuestionId = @QuestionId)\n        AND\n        (@ExamId IS NULL OR q.ExamId = @ExamId)\n    ORDER BY\n        q.ExamId,\n        c.QuestionId,\n        c.DisplayOrder;\nEND",
+          "SelectSubmissions": "CREATE OR ALTER PROCEDURE dbo.SelectSubmissions\n    @StudentId INT = NULL\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT\n        s.Id,\n        s.StudentId,\n        s.ExamId,\n        s.IsCorrective,\n        s.StartTime,\n        s.SubmittedAt,\n        s.DurationTakenSeconds,\n        s.Grade\n    FROM dbo.Submissions s\n    WHERE\n        (@StudentId IS NULL OR s.StudentId = @StudentId)\n    ORDER BY\n        s.StudentId,\n        s.SubmittedAt DESC;\nEND",
+          "SelectStudentAnswers": "CREATE OR ALTER PROCEDURE dbo.SelectStudentAnswers\n    @SubmissionId BIGINT = NULL\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT\n        sa.Id,\n        sa.SubmissionId,\n        sa.QuestionId,\n        sa.SelectedChoiceId,\n        sa.TFAnswer,\n        sa.Point\n    FROM dbo.StudentAnswers sa\n    WHERE\n        (@SubmissionId IS NULL OR sa.SubmissionId = @SubmissionId)\nEND",
+          "SP_DeleteCourseById": "CREATE PROC SP_DeleteCourseById @id INT\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        BEGIN TRAN;\n\n        DELETE FROM Courses\n        WHERE Id = @id;\n\n        COMMIT TRAN;\n    END TRY\n    BEGIN CATCH\n        ROLLBACK TRAN;\n        THROW;\n    END CATCH\nEND",
+          "SP_DeleteExamById": "CREATE PROC SP_DeleteExamById @id INT\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        BEGIN TRAN;\n\n        DELETE FROM Exams\n        WHERE Id = @id;\n\n        COMMIT TRAN;\n    END TRY\n    BEGIN CATCH\n        ROLLBACK TRAN;\n        THROW;\n    END CATCH\nEND",
+          "SP_DeleteInstructorById": "CREATE PROC SP_DeleteInstructorById @id INT\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        BEGIN TRAN;\n\n        DELETE FROM Instructors\n        WHERE Id = @id;\n\n        COMMIT TRAN;\n    END TRY\n    BEGIN CATCH\n        ROLLBACK TRAN;\n        THROW;\n    END CATCH\nEND",
+          "SP_DeleteInstructorInSpecificCourse": "CREATE PROC SP_DeleteInstructorInSpecificCourse \n    @CourseId INT,\n    @InstructorId INT\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        BEGIN TRAN;\n\n        DELETE FROM CourseInstructors\n        WHERE CourseId = @CourseId\n          AND InstructorId = @InstructorId;\n\n        COMMIT TRAN;\n    END TRY\n    BEGIN CATCH\n        ROLLBACK TRAN;\n        THROW;\n    END CATCH\nEND",
+          "SP_DeleteQuestionById": "CREATE PROC SP_DeleteQuestionById @id INT\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        BEGIN TRAN;\n\n        DELETE FROM Questions\n        WHERE Id = @id;\n\n        COMMIT TRAN;\n    END TRY\n    BEGIN CATCH\n        ROLLBACK TRAN;\n        THROW;\n    END CATCH\nEND",
+          "SP_DeleteStudentById": "CREATE PROC SP_DeleteStudentById @id INT\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        BEGIN TRAN;\n\n        DELETE FROM Students\n        WHERE Id = @id;\n\n        COMMIT TRAN;\n    END TRY\n    BEGIN CATCH\n        ROLLBACK TRAN;\n        THROW;\n    END CATCH\nEND",
+          "SP_DeleteAllStudentsInSpecificCourse": "CREATE PROC SP_DeleteAllStudentsInSpecificCourse @CourseCode NVARCHAR(50)\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        BEGIN TRAN;\n\n        DELETE sc\n        FROM StudentCourses sc\n        JOIN Courses c ON c.Id = sc.CourseId\n        WHERE c.CourseCode = @CourseCode;\n\n        COMMIT TRAN;\n    END TRY\n    BEGIN CATCH\n        ROLLBACK TRAN;\n        THROW;\n    END CATCH\nEND",
+          "SP_DeleteSubmissionById": "CREATE PROC SP_DeleteSubmissionById @id BIGINT\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        BEGIN TRAN;\n\n        DELETE FROM Submissions\n        WHERE Id = @id;\n\n        COMMIT TRAN;\n    END TRY\n    BEGIN CATCH\n        ROLLBACK TRAN;\n        THROW;\n    END CATCH\nEND",
+          "SP_DeleteTopicById": "CREATE PROC SP_DeleteTopicById @id INT\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        BEGIN TRAN;\n\n        DELETE FROM Topics\n        WHERE Id = @id;\n\n        COMMIT TRAN;\n    END TRY\n    BEGIN CATCH\n        ROLLBACK TRAN;\n        THROW;\n    END CATCH\nEND",
+          "SP_DeleteBranchById": "CREATE PROC SP_DeleteBranchById @id INT\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        BEGIN TRAN;\n\n        DELETE FROM Branches\n        WHERE Id = @id;\n\n        COMMIT TRAN;\n    END TRY\n    BEGIN CATCH\n        ROLLBACK TRAN;\n        THROW;\n    END CATCH\nEND",
+          "SP_DeleteAllBranches": "CREATE PROC SP_DeleteAllBranches\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        BEGIN TRAN;\n\n        DELETE FROM Branches;\n\n        COMMIT TRAN;\n    END TRY\n    BEGIN CATCH\n        ROLLBACK TRAN;\n        THROW;\n    END CATCH\nEND",
+          "SP_DeleteTrackById": "CREATE PROC SP_DeleteTrackById @id INT\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        BEGIN TRAN;\n\n        DELETE FROM Tracks\n        WHERE Id = @id;\n\n        COMMIT TRAN;\n    END TRY\n    BEGIN CATCH\n        ROLLBACK TRAN;\n        THROW;\n    END CATCH\nEND",
+          "SP_DeleteAllTracksInSpecificBranch": "CREATE PROC SP_DeleteAllTracksInSpecificBranch @BranchId INT\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        BEGIN TRAN;\n\n        DELETE t\n        FROM Tracks t\n        JOIN BranchTracks bt ON t.Id = bt.TrackId\n        WHERE bt.BranchId = @BranchId;\n\n        COMMIT TRAN;\n    END TRY\n    BEGIN CATCH\n        ROLLBACK TRAN;\n        THROW;\n    END CATCH\nEND",
+          "SP_DeleteChoiceInSpecificQuestion": "CREATE PROC SP_DeleteChoiceInSpecificQuestion \n    @Choice_id INT,\n    @Question_Id INT\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    BEGIN TRY\n        BEGIN TRAN;\n\n        DELETE FROM Choices\n        WHERE Id = @Choice_id\n          AND QuestionId = @Question_Id;\n\n        COMMIT TRAN;\n    END TRY\n    BEGIN CATCH\n        ROLLBACK TRAN;\n        THROW;\n    END CATCH\nEND",
+          "AssignRandomQuestionsToAllStudents": "CREATE OR ALTER PROCEDURE dbo.AssignRandomQuestionsToAllStudents\n    @ExamId            INT,\n    @MCQCount          INT = 7,              -- default 7 MCQ questions\n    @TrueFalseCount    INT = 3,              -- default 3 True/False questions\n    @MaxStudents       INT = NULL            -- optional: limit how many students to process (for testing)\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    DECLARE @TotalQuestions INT = @MCQCount + @TrueFalseCount;\n\n    -- 1. Collect eligible students (only once)\n    DECLARE @EligibleStudents TABLE (\n        StudentId INT PRIMARY KEY\n    );\n\n    INSERT INTO @EligibleStudents (StudentId)\n    SELECT DISTINCT s.Id\n    FROM Courses          c\n    INNER JOIN Exams      e   ON c.Id = e.CourseId\n    INNER JOIN StudentCourses cs  ON c.Id = cs.CourseId\n    INNER JOIN Students   s   ON s.Id = cs.StudentId\n    WHERE e.Id = @ExamId\n      AND cs.Status = 'In Progress'\n    ORDER BY s.Id;\n\n    -- Optional: limit number of students (useful for testing)\n    IF @MaxStudents IS NOT NULL AND @MaxStudents > 0\n    BEGIN\n        DELETE FROM @EligibleStudents\n        WHERE StudentId NOT IN (\n            SELECT TOP (@MaxStudents) StudentId \n            FROM @EligibleStudents \n            ORDER BY StudentId\n        );\n    END\n\n    -- 2. Cursor to process each student one by one\n    DECLARE @StudentId INT;\n\n    DECLARE student_cursor CURSOR LOCAL FAST_FORWARD FOR\n        SELECT StudentId FROM @EligibleStudents;\n\n    OPEN student_cursor;\n    FETCH NEXT FROM student_cursor INTO @StudentId;\n\n    WHILE @@FETCH_STATUS = 0\n    BEGIN\n        -- Skip if this student already has questions assigned for this exam\n        IF EXISTS (\n            SELECT 1 \n            FROM StudentQuestions \n            WHERE StudentId = @StudentId \n              AND ExamId    = @ExamId\n        )\n        BEGIN\n            GOTO NextStudent;\n        END\n\n        BEGIN TRY\n            -- Insert random True/False questions first (positions 1 to @TrueFalseCount)\n            INSERT INTO StudentQuestions\n            (\n                StudentId,\n                ExamId,\n                QuestionId,\n                QuestionOrder,\n                IsAssigned\n            )\n            SELECT \n                @StudentId,\n                @ExamId,\n                q.Id,\n                ROW_NUMBER() OVER (ORDER BY NEWID()) AS QuestionOrder,\n                1\n            FROM Questions q\n            WHERE q.ExamId = @ExamId \n              AND q.Type = 'TrueFalse'\n            ORDER BY NEWID()\n            OFFSET 0 ROWS FETCH NEXT @TrueFalseCount ROWS ONLY;\n\n            -- Insert random MCQ questions next (positions continue after True/False)\n            INSERT INTO StudentQuestions\n            (\n                StudentId,\n                ExamId,\n                QuestionId,\n                QuestionOrder,\n                IsAssigned\n            )\n            SELECT \n                @StudentId,\n                @ExamId,\n                q.Id,\n                ROW_NUMBER() OVER (ORDER BY NEWID()) + @TrueFalseCount AS QuestionOrder,\n                1\n            FROM Questions q\n            WHERE q.ExamId = @ExamId \n              AND q.Type = 'MCQ'\n            ORDER BY NEWID()\n            OFFSET 0 ROWS FETCH NEXT @MCQCount ROWS ONLY;\n\n        END TRY\n        BEGIN CATCH\n            -- Optional: log error (you can expand this part)\n            PRINT 'Error assigning questions to student ' + CAST(@StudentId AS VARCHAR(20));\n            PRINT ERROR_MESSAGE();\n            -- Decide if you want to continue or rollback - here we continue to next student\n        END CATCH\n\n    NextStudent:\n        FETCH NEXT FROM student_cursor INTO @StudentId;\n    END\n\n    CLOSE student_cursor;\n    DEALLOCATE student_cursor;\n\n    -- Optional summary\n    SELECT \n        @ExamId                          AS ExamId,\n        COUNT(DISTINCT StudentId)        AS StudentsProcessed,\n        SUM(CASE WHEN QuestionOrder <= @TrueFalseCount THEN 1 ELSE 0 END) AS TrueFalseAssigned,\n        SUM(CASE WHEN QuestionOrder >  @TrueFalseCount THEN 1 ELSE 0 END) AS MCQAssigned,\n        COUNT(*)                         AS TotalAssignments\n    FROM StudentQuestions\n    WHERE ExamId = @ExamId;\nEND",
+          "GetAllAssignedExamsForStudent": "CREATE OR ALTER PROCEDURE dbo.GetAllAssignedExamsForStudent\n    @StudentId INT\nAS\nBEGIN\n    SELECT \n        e.Id                AS ExamId,\n        e.Title             AS ExamTitle,\n        e.DurationInMinutes,\n        sq.QuestionOrder,   -- \u2190 very important! preserves the random order per student\n        q.Id                AS QuestionId,\n        q.Body              AS QuestionBody,\n        q.Type              AS QuestionType,\n        q.Points,\n        c.Id                AS ChoiceId,\n        c.Body              AS ChoiceBody,\n        c.ChoiceLetter\n    FROM StudentQuestions sq\n    INNER JOIN Exams e          ON sq.ExamId = e.Id\n    INNER JOIN Questions q      ON sq.QuestionId = q.Id\n    LEFT JOIN Choices c         ON q.Id = c.QuestionId   -- LEFT for True/False\n    WHERE sq.StudentId =  @StudentId\n      AND e.IsPublished = 1\n      AND q.IsActive    = 1\n    ORDER BY sq.QuestionOrder, c.ChoiceLetter;  -- stable order\nEND",
+          "SubmitStudentExamAnswers": "CREATE OR ALTER PROCEDURE dbo.SubmitStudentExamAnswers\n    @StudentId              INT,\n    @ExamId                 INT,\n    @DurationTakenSeconds   INT         = NULL,\n    @Answers                StudentAnswerWithChoicesType  READONLY,   -- TVP\n    @SubmissionId           BIGINT      OUTPUT\nAS\nBEGIN\n    SET NOCOUNT ON;\n    SET XACT_ABORT ON;\n\n    DECLARE @IsCorrective           BIT = 0;\n    DECLARE @CourseId               INT;\n    DECLARE @ExistingSubmissionCount INT = 0;\n    DECLARE @ExistingCorrectiveCount INT = 0;\n\n    BEGIN TRY\n        BEGIN TRANSACTION;\n\n\t\tIF @DurationTakenSeconds IS NULL OR @DurationTakenSeconds < 0\n            SET @DurationTakenSeconds = 0;\n        IF @DurationTakenSeconds > 86400  -- max 24 hours\n            SET @DurationTakenSeconds = 86400;\n\n        -- 1. Get CourseId from the Exam\n        SELECT @CourseId = CourseId\n        FROM Exams\n        WHERE Id = @ExamId;\n\n        IF @CourseId IS NULL\n            THROW 50001, 'Exam not found.', 1;\n\n        -- 2. Check if the student has already submitted this exam at all\n        SELECT @ExistingSubmissionCount = COUNT(*)\n        FROM Submissions s\n        WHERE s.StudentId = @StudentId\n          AND s.ExamId    = @ExamId\n          AND s.SubmittedAt IS NOT NULL;   -- completed submission\n\n        IF @ExistingSubmissionCount >= 1\n            THROW 50002, 'This exam has already been submitted. Multiple submissions are not allowed.', 1;\n\n        -- 3. Determine if this would be a corrective attempt\n        SELECT @IsCorrective = CASE \n            WHEN EXISTS (\n                SELECT 1 \n                FROM StudentCourses sc\n                WHERE sc.StudentId = @StudentId\n                  AND sc.CourseId  = @CourseId\n                  AND sc.ExamGrade IS NOT NULL\n            ) THEN 1\n            ELSE 0\n        END;\n\n        -- 4. If this is corrective \u2192 make sure no corrective submission already exists\n        --    (this check is technically redundant after the previous one, but kept for clarity)\n        IF @IsCorrective = 1\n        BEGIN\n            SELECT @ExistingCorrectiveCount = COUNT(*)\n            FROM Submissions s\n            WHERE s.StudentId = @StudentId\n              AND s.ExamId    = @ExamId\n              AND s.IsCorrective = 1\n              AND s.SubmittedAt IS NOT NULL;\n\n            IF @ExistingCorrectiveCount >= 1\n                THROW 50003, 'Only one corrective attempt is allowed for this exam.', 1;\n        END\n\n        -- 5. Create the submission record\n        INSERT INTO Submissions\n\t\t(\n\t\t\tStudentId,\n\t\t\tExamId,\n\t\t\tIsCorrective,\n\t\t\tStartTime,\n\t\t\tSubmittedAt,\n\t\t\tDurationTakenSeconds\n\t\t)\n\t\tVALUES\n\t\t(\n\t\t\t@StudentId,\n\t\t\t@ExamId,\n\t\t\t@IsCorrective,\n\t\t\tDATEADD(SECOND, -@DurationTakenSeconds, GETUTCDATE()),   -- \u2190 StartTime = now - duration\n\t\t\tGETUTCDATE(),                                             -- SubmittedAt = current server time\n\t\t\t@DurationTakenSeconds\n\t\t);\n\n        SET @SubmissionId = SCOPE_IDENTITY();\n\n        -- 6. Store raw answers (no evaluation)\n        INSERT INTO StudentAnswers\n        (\n            SubmissionId,\n            QuestionId,\n            SelectedChoiceId,       -- this is the Id from Choices table\n            TFAnswer\n        )\n        SELECT \n            @SubmissionId,\n            QuestionId,\n            SelectedChoiceId,       -- directly maps to Choices.Id\n            TFAnswer\n        FROM @Answers\n        WHERE QuestionId IS NOT NULL;\n\n        DECLARE @AnswerCount INT = @@ROWCOUNT;\n\n        IF @AnswerCount = 0\n            THROW 50004, 'No valid answers were provided.', 1;\n\n        COMMIT TRANSACTION;\n\n        -- Return confirmation\n        SELECT \n            @SubmissionId           AS SubmissionId,\n            @IsCorrective           AS IsCorrectiveAttempt,\n            @AnswerCount            AS AnswersSubmitted,\n            'Exam submitted successfully. Answers stored and awaiting manual evaluation.' AS Message;\n    END TRY\n    BEGIN CATCH\n        IF @@TRANCOUNT > 0 \n            ROLLBACK TRANSACTION;\n        \n        THROW;\n    END CATCH\nEND;",
+          "EvaluateSubmissionAndUpdateGrades": "CREATE OR ALTER PROCEDURE dbo.EvaluateSubmissionAndUpdateGrades\n    @SubmissionId BIGINT\nAS\nBEGIN\n    SET NOCOUNT ON;\n    SET XACT_ABORT ON;\n\n    DECLARE \n        @StudentId     INT,\n        @ExamId        INT,\n        @CourseId      INT,\n        @NewTotal      DECIMAL(5,2) = 0,\n        @OldExamGrade  DECIMAL(5,2);\n\n    BEGIN TRY\n        BEGIN TRANSACTION;\n\n        -- Get submission info\n        SELECT \n            @StudentId = StudentId,\n            @ExamId    = ExamId\n        FROM Submissions\n        WHERE Id = @SubmissionId;\n\n        IF @StudentId IS NULL\n            THROW 50001, 'Submission not found.', 1;\n\n        -- Get course\n        SELECT @CourseId = CourseId \n        FROM Exams \n        WHERE Id = @ExamId;\n\n        IF @CourseId IS NULL\n            THROW 50002, 'Exam/course not found.', 1;\n\n        -- =====================================\n        -- Evaluate all answers and set Point\n        -- =====================================\n        UPDATE sa\n        SET sa.Point = \n            CASE \n                -- True/False correct\n                WHEN q.Type = 'TrueFalse' \n                  AND sa.TFAnswer = q.CorrectAnswer \n                THEN q.Points\n\n                -- MCQ correct choice\n                WHEN q.Type = 'MCQ' \n                  AND sa.SelectedChoiceId IS NOT NULL\n                  AND c.IsCorrect = 1 \n                THEN q.Points\n\n                -- Wrong or unanswered\n                ELSE 0\n            END\n        FROM StudentAnswers sa\n        INNER JOIN Questions q ON sa.QuestionId = q.Id\n        LEFT JOIN  Choices   c ON sa.SelectedChoiceId = c.Id\n        WHERE sa.SubmissionId = @SubmissionId;\n\n        -- =====================================\n        -- Calculate total points\n        -- =====================================\n        SELECT @NewTotal = ISNULL(SUM(sa.Point), 0)\n        FROM StudentAnswers sa\n        WHERE sa.SubmissionId = @SubmissionId;\n\n        -- Update submission grade\n        UPDATE Submissions\n        SET Grade = @NewTotal\n        WHERE Id = @SubmissionId;\n\n        -- =====================================\n        -- Update StudentCourses only if better\n        -- =====================================\n        -- Get current ExamGrade\n\t\t\tSELECT @OldExamGrade = ExamGrade\n\t\t\tFROM StudentCourses\n\t\t\tWHERE StudentId = @StudentId\n\t\t\t  AND CourseId  = @CourseId;\n\n\t\t\t-- Update StudentCourses only if new grade is better (or first attempt)\n\t\t\tIF @OldExamGrade IS NULL OR @NewTotal > @OldExamGrade\n\t\t\tBEGIN\n\t\t\t\tUPDATE StudentCourses\n\t\t\t\tSET \n\t\t\t\t\tExamGrade = @NewTotal,\n\t\t\t\t\tCompletionDate = ISNULL(CompletionDate, CAST(GETDATE() AS date)),\n        \n\t\t\t\t\t-- NEW: Set Status to 'Completed' if grade >= 60\n\t\t\t\t\tStatus = CASE \n\t\t\t\t\t\t\t\tWHEN @NewTotal >= 60 THEN 'Completed'\n\t\t\t\t\t\t\t\tELSE ISNULL(Status, 'In Progress')   -- keep existing or default\n\t\t\t\t\t\t\t END\n\t\t\t\tWHERE StudentId = @StudentId\n\t\t\t\t  AND CourseId  = @CourseId;\n\t\t\tEND\n\n        COMMIT TRANSACTION;\n\n        -- Return summary\n        SELECT \n            @SubmissionId   AS SubmissionId,\n            @StudentId      AS StudentId,\n            @ExamId         AS ExamId,\n            @NewTotal       AS CalculatedGrade,\n            @OldExamGrade   AS PreviousExamGrade,\n            CASE \n                WHEN @OldExamGrade IS NULL OR @NewTotal > @OldExamGrade \n                THEN 'Updated (improved or first attempt)'\n                ELSE 'Not updated (lower than previous)'\n            END AS ActionTaken;\n\n    END TRY\n    BEGIN CATCH\n        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;\n        THROW;\n    END CATCH\nEND;",
+          "FindAvilableCourseAndExams": "CREATE OR ALTER PROCEDURE dbo.FindAvilableCourseAndExams\n    @InstructorUserId NVARCHAR(450)\nAS\nBEGIN\n    SET NOCOUNT ON;\n\n    SELECT\n        i.Id AS InstructorId,\n        CONCAT(i.FirstName, ' ', i.LastName) AS InstructorName,\n        c.CourseCode,\n        c.Title AS CourseTitle,\n\t\te.Id as ExamId,\n        e.Title AS ExamTitle,\n        e.DurationInMinutes,\n        COUNT(q.Id) AS TotalQuestions,\n        SUM(CASE WHEN q.[Type] = 'TrueFalse' THEN 1 ELSE 0 END) AS TF_Count,\n        SUM(CASE WHEN q.[Type] = 'MCQ' THEN 1 ELSE 0 END) AS MCQ_Count\n    FROM Instructors i\n    INNER JOIN CourseInstructors ci ON ci.InstructorId = i.Id\n    INNER JOIN Courses c ON c.Id = ci.CourseId\n    INNER JOIN Exams e ON e.CourseId = c.Id\n    LEFT JOIN Questions q ON q.ExamId = e.Id\n    WHERE i.UserId = @InstructorUserId\n      AND c.IsActive = 1\n\t  AND e.IsPublished = 1\n    GROUP BY\n        i.Id,\n        i.FirstName,\n        i.LastName,\n        c.CourseCode,\n        c.Title,\n\t\te.Id,\n        e.Title,\n        e.DurationInMinutes;\nEND"
+        };
+
+        const procedures = [
+            // INSERT OPERATIONS
+            {
+                name: 'SP_AddBranch',
+                type: 'insert',
+                category: 'Organizational Structure',
+                description: 'Adds a physical location/branch of the institution with manager assignment.',
+                parameters: [
+                    { name: '@Name', type: 'NVARCHAR(200)', description: 'Branch name' },
+                    { name: '@ManagerId', type: 'INT', description: 'Manager identifier' },
+                    { name: '@IsActive', type: 'BIT', default: '1', description: 'Active status' },
+                    { name: '@NewId', type: 'INT OUTPUT', description: 'Returns new branch ID' }
+                ],
+                usage: 'Links to Branches table. Used to establish institutional locations.',
+                example: `DECLARE @BranchId INT;
+EXEC SP_AddBranch 
+    @Name = 'Cairo Branch',
+    @ManagerId = 1,
+    @IsActive = 1,
+    @NewId = @BranchId OUTPUT;`
+            },
+            {
+                name: 'SP_AddTrack',
+                type: 'insert',
+                category: 'Organizational Structure',
+                description: 'Creates a specialization path (e.g., Full Stack, Data Science) for student enrollment.',
+                parameters: [
+                    { name: '@Title', type: 'NVARCHAR(MAX)', description: 'Track title' },
+                    { name: '@Description', type: 'NVARCHAR(MAX)', default: 'NULL', description: 'Track description' },
+                    { name: '@IsActive', type: 'BIT', default: '1', description: 'Active status' },
+                    { name: '@NewId', type: 'INT OUTPUT', description: 'Returns new track ID' }
+                ],
+                usage: 'Links to Tracks table. Defines academic specialization paths.',
+                example: `DECLARE @TrackId INT;
+EXEC SP_AddTrack 
+    @Title = 'Full Stack Development',
+    @Description = 'Web development track',
+    @NewId = @TrackId OUTPUT;`
+            },
+            {
+                name: 'SP_AddCourse',
+                type: 'insert',
+                category: 'Organizational Structure',
+                description: 'Adds a subject/course and assigns it to a specific track.',
+                parameters: [
+                    { name: '@Title', type: 'NVARCHAR(200)', description: 'Course title' },
+                    { name: '@CourseCode', type: 'NVARCHAR(MAX)', default: 'NULL', description: 'Unique course code' },
+                    { name: '@IsActive', type: 'BIT', default: '1', description: 'Active status' },
+                    { name: '@TrackId', type: 'INT', default: 'NULL', description: 'Parent track ID' },
+                    { name: '@NewId', type: 'INT OUTPUT', description: 'Returns new course ID' }
+                ],
+                usage: 'Links to Courses table. Creates course offerings within tracks.',
+                example: `DECLARE @CourseId INT;
+EXEC SP_AddCourse 
+    @Title = 'Advanced SQL',
+    @CourseCode = 'DB-301',
+    @TrackId = 1,
+    @NewId = @CourseId OUTPUT;`
+            },
+            {
+                name: 'SP_AddTopic',
+                type: 'insert',
+                category: 'Organizational Structure',
+                description: 'Adds specific study topics inside a course with ordering and requirement flags.',
+                parameters: [
+                    { name: '@Title', type: 'NVARCHAR(MAX)', description: 'Topic title' },
+                    { name: '@CourseId', type: 'INT', description: 'Parent course ID' },
+                    { name: '@Order', type: 'INT', default: '0', description: 'Display order' },
+                    { name: '@IsRequired', type: 'BIT', default: '1', description: 'Required status' },
+                    { name: '@NewId', type: 'INT OUTPUT', description: 'Returns new topic ID' }
+                ],
+                usage: 'Links to Topics table. Organizes course content into structured topics.',
+                example: `DECLARE @TopicId INT;
+EXEC SP_AddTopic 
+    @Title = 'Stored Procedures',
+    @CourseId = 1,
+    @Order = 5,
+    @NewId = @TopicId OUTPUT;`
+            },
+            {
+                name: 'SP_AddInstructor',
+                type: 'insert',
+                category: 'Human Resources',
+                description: 'Registers an instructor and links them to a branch. UserId must exist in AspNetUsers first.',
+                parameters: [
+                    { name: '@FirstName', type: 'NVARCHAR(100)', description: 'Instructor first name' },
+                    { name: '@LastName', type: 'NVARCHAR(100)', description: 'Instructor last name' },
+                    { name: '@BranchId', type: 'INT', description: 'Assigned branch ID' },
+                    { name: '@NewId', type: 'INT OUTPUT', description: 'Returns new instructor ID' }
+                ],
+                usage: 'Links to Instructors table. Prerequisite: AspNetUsers entry must exist.',
+                example: `DECLARE @InstructorId INT;
+EXEC SP_AddInstructor 
+    @FirstName = 'Ahmed',
+    @LastName = 'Hassan',
+    @BranchId = 1,
+    @NewId = @InstructorId OUTPUT;`
+            },
+            {
+                name: 'SP_AddStudent',
+                type: 'insert',
+                category: 'Human Resources',
+                description: 'Registers a student into a specific branch and track with enrollment date.',
+                parameters: [
+                    { name: '@BranchId', type: 'INT', description: 'Branch ID' },
+                    { name: '@TrackId', type: 'INT', default: 'NULL', description: 'Track ID' },
+                    { name: '@FirstName', type: 'NVARCHAR(100)', description: 'Student first name' },
+                    { name: '@LastName', type: 'NVARCHAR(100)', description: 'Student last name' },
+                    { name: '@EnrollmentDate', type: 'DATE', description: 'Enrollment date' },
+                    { name: '@NewId', type: 'INT OUTPUT', description: 'Returns new student ID' }
+                ],
+                usage: 'Links to Students table. Initial student registration in the system.',
+                example: `DECLARE @StudentId INT;
+EXEC SP_AddStudent 
+    @BranchId = 1,
+    @TrackId = 1,
+    @FirstName = 'Sara',
+    @LastName = 'Ali',
+    @EnrollmentDate = '2026-02-01',
+    @NewId = @StudentId OUTPUT;`
+            },
+            {
+                name: 'SP_EnrollStudent',
+                type: 'insert',
+                category: 'Academic Relations',
+                description: 'Links a student to a course for a specific semester/period.',
+                parameters: [
+                    { name: '@StudentId', type: 'INT', description: 'Student ID' },
+                    { name: '@CourseId', type: 'INT', description: 'Course ID' },
+                    { name: '@Status', type: 'NVARCHAR(100)', default: 'Enrolled', description: 'Enrollment status' }
+                ],
+                usage: 'Links to StudentCourses table. Manages course registrations.',
+                example: `EXEC SP_EnrollStudent 
+    @StudentId = 1,
+    @CourseId = 5,
+    @Status = 'Enrolled';`
+            },
+            {
+                name: 'SP_AssignInstructorToCourse',
+                type: 'insert',
+                category: 'Academic Relations',
+                description: 'Maps which instructor teaches which course with optional role specification.',
+                parameters: [
+                    { name: '@CourseId', type: 'INT', description: 'Course ID' },
+                    { name: '@InstructorId', type: 'INT', description: 'Instructor ID' },
+                    { name: '@Role', type: 'NVARCHAR(MAX)', default: 'NULL', description: 'Teaching role' }
+                ],
+                usage: 'Links to CourseInstructors table (Many-to-Many). Assigns teaching responsibilities.',
+                example: `EXEC SP_AssignInstructorToCourse 
+    @CourseId = 1,
+    @InstructorId = 3,
+    @Role = 'Lead Instructor';`
+            },
+            {
+                name: 'SP_AssignTrackToBranch',
+                type: 'insert',
+                category: 'Academic Relations',
+                description: 'Defines which tracks are available at a specific branch with capacity tracking.',
+                parameters: [
+                    { name: '@BranchId', type: 'INT', description: 'Branch ID' },
+                    { name: '@TrackId', type: 'INT', description: 'Track ID' },
+                    { name: '@NumberOfStudents', type: 'INT', default: '0', description: 'Current enrollment count' }
+                ],
+                usage: 'Links to BranchTracks table. Manages track availability per location.',
+                example: `EXEC SP_AssignTrackToBranch 
+    @BranchId = 1,
+    @TrackId = 2,
+    @NumberOfStudents = 0;`
+            },
+            {
+                name: 'SP_AddQuestionToBank',
+                type: 'insert',
+                category: 'Exam Management',
+                description: 'Adds a question to the pool that is not tied to a specific exam yet. Builds randomized exam bank.',
+                parameters: [
+                    { name: '@Body', type: 'NVARCHAR(2000)', description: 'Question text' },
+                    { name: '@Type', type: 'NVARCHAR(10)', description: 'Question type (MCQ/TrueFalse)' },
+                    { name: '@Points', type: 'INT', default: '0', description: 'Point value' },
+                    { name: '@NewId', type: 'INT OUTPUT', description: 'Returns new question ID' }
+                ],
+                usage: 'Links to Questions table. Creates reusable question pool.',
+                example: `DECLARE @QuestionId INT;
+EXEC SP_AddQuestionToBank 
+    @Body = 'What is normalization?',
+    @Type = 'MCQ',
+    @Points = 5,
+    @NewId = @QuestionId OUTPUT;`
+            },
+            {
+                name: 'SP_AddChoice',
+                type: 'insert',
+                category: 'Exam Management',
+                description: 'Adds multiple-choice options for a question with correct answer marking.',
+                parameters: [
+                    { name: '@QuestionId', type: 'INT', description: 'Parent question ID' },
+                    { name: '@Body', type: 'NVARCHAR(MAX)', description: 'Choice text' },
+                    { name: '@IsCorrect', type: 'BIT', default: '0', description: 'Correct answer flag' }
+                ],
+                usage: 'Links to Choices table. Defines answer options for questions.',
+                example: `EXEC SP_AddChoice 
+    @QuestionId = 1,
+    @Body = 'Organizing data to reduce redundancy',
+    @IsCorrect = 1;`
+            },
+            {
+                name: 'SP_CreateManualExam',
+                type: 'insert',
+                category: 'Exam Management',
+                description: 'Creates an empty exam header for manual question selection by instructor.',
+                parameters: [
+                    { name: '@CourseId', type: 'INT', description: 'Course ID' },
+                    { name: '@Title', type: 'NVARCHAR(200)', description: 'Exam title' },
+                    { name: '@Duration', type: 'INT', description: 'Duration in minutes' },
+                    { name: '@Points', type: 'INT', description: 'Total points' },
+                    { name: '@NewExamId', type: 'INT OUTPUT', description: 'Returns new exam ID' }
+                ],
+                usage: 'Links to Exams table. Creates exam structure for manual question addition.',
+                example: `DECLARE @ExamId INT;
+EXEC SP_CreateManualExam 
+    @CourseId = 1,
+    @Title = 'Midterm Exam',
+    @Duration = 120,
+    @Points = 100,
+    @NewExamId = @ExamId OUTPUT;`
+            },
+            {
+                name: 'SP_GenerateRandomExam',
+                type: 'insert',
+                category: 'Exam Management',
+                description: 'Automates exam creation by picking random questions from the bank with specified counts.',
+                parameters: [
+                    { name: '@CourseId', type: 'INT', description: 'Course ID' },
+                    { name: '@Title', type: 'NVARCHAR(200)', description: 'Exam title' },
+                    { name: '@TF_Count', type: 'INT', description: 'Number of True/False questions' },
+                    { name: '@MCQ_Count', type: 'INT', description: 'Number of MCQ questions' },
+                    { name: '@Duration', type: 'INT', description: 'Duration in minutes' },
+                    { name: '@NewExamId', type: 'INT OUTPUT', description: 'Returns new exam ID' }
+                ],
+                usage: 'Creates Exam Header → Selects Random Qs → Copies Choices. Transaction-safe operation.',
+                example: `DECLARE @ExamId INT;
+EXEC SP_GenerateRandomExam 
+    @CourseId = 1,
+    @Title = 'Random Final',
+    @TF_Count = 5,
+    @MCQ_Count = 10,
+    @Duration = 90,
+    @NewExamId = @ExamId OUTPUT;`
+            },
+            {
+                name: 'SP_SubmitExamAnswers',
+                type: 'insert',
+                category: 'Performance & Grading',
+                description: 'Processes a normal exam submission with automatic grading based on correct choices.',
+                parameters: [
+                    { name: '@ExamId', type: 'INT', description: 'Exam ID' },
+                    { name: '@StudentId', type: 'INT', description: 'Student ID' },
+                    { name: '@Answers', type: 'StudentAnswerType', description: 'Table of answers' },
+                    { name: '@StartTime', type: 'DATETIME2', description: 'Exam start time' },
+                    { name: '@EndTime', type: 'DATETIME2', description: 'Exam end time' },
+                    { name: '@SubmissionId', type: 'BIGINT OUTPUT', description: 'Returns submission ID' }
+                ],
+                usage: 'Records submission, auto-grades answers by comparing with correct choices.',
+                example: `DECLARE @Answers StudentAnswerType;
+DECLARE @SubId BIGINT;
+INSERT INTO @Answers VALUES (1, 3), (2, 7);
+EXEC SP_SubmitExamAnswers 
+    @ExamId = 1,
+    @StudentId = 1,
+    @Answers = @Answers,
+    @StartTime = '2026-02-08 10:00',
+    @EndTime = '2026-02-08 11:30',
+    @SubmissionId = @SubId OUTPUT;`
+            },
+            {
+                name: 'SP_SubmitCorrectiveAttempt',
+                type: 'insert',
+                category: 'Performance & Grading',
+                description: 'Processes a second attempt (Corrective Exam) with IsCorrective flag set.',
+                parameters: [
+                    { name: '@ExamId', type: 'INT', description: 'Exam ID' },
+                    { name: '@StudentId', type: 'INT', description: 'Student ID' },
+                    { name: '@Answers', type: 'StudentAnswerType', description: 'Table of answers' },
+                    { name: '@StartTime', type: 'DATETIME2', description: 'Exam start time' },
+                    { name: '@EndTime', type: 'DATETIME2', description: 'Exam end time' },
+                    { name: '@SubmissionId', type: 'BIGINT OUTPUT', description: 'Returns submission ID' }
+                ],
+                usage: 'Identical to standard submission but marks as corrective attempt.',
+                example: `DECLARE @Answers StudentAnswerType;
+DECLARE @SubId BIGINT;
+INSERT INTO @Answers VALUES (1, 4), (2, 8);
+EXEC SP_SubmitCorrectiveAttempt 
+    @ExamId = 1,
+    @StudentId = 1,
+    @Answers = @Answers,
+    @StartTime = '2026-02-10 10:00',
+    @EndTime = '2026-02-10 11:30',
+    @SubmissionId = @SubId OUTPUT;`
+            },
+
+            // SELECT OPERATIONS
+            {
+                name: 'SelectBranch',
+                type: 'select',
+                category: 'Organizational Queries',
+                description: 'Retrieves branches with optional filtering by name and manager.',
+                parameters: [
+                    { name: '@Name', type: 'NVARCHAR(50)', default: 'NULL', description: 'Branch name filter' },
+                    { name: '@ManagerId', type: 'INT', default: 'NULL', description: 'Manager ID filter' }
+                ],
+                usage: 'Query branches table with dynamic filtering.',
+                example: `EXEC SelectBranch @Name = 'Cairo Branch';`
+            },
+            {
+                name: 'SearchTracks',
+                type: 'select',
+                category: 'Organizational Queries',
+                description: 'Searches tracks by title and duration with active status filter.',
+                parameters: [
+                    { name: '@Title', type: 'NVARCHAR(200)', default: 'NULL', description: 'Title search keyword' },
+                    { name: '@DurationMonths', type: 'INT', default: 'NULL', description: 'Duration filter' }
+                ],
+                usage: 'Returns active tracks matching search criteria.',
+                example: `EXEC SearchTracks @Title = 'Full Stack';`
+            },
+            {
+                name: 'SelectBranchTracks',
+                type: 'select',
+                category: 'Organizational Queries',
+                description: 'Lists track assignments to branches with student count filtering.',
+                parameters: [
+                    { name: '@MinStudents', type: 'INT', default: 'NULL', description: 'Minimum student count' },
+                    { name: '@MaxStudents', type: 'INT', default: 'NULL', description: 'Maximum student count' }
+                ],
+                usage: 'Joins Branches, Tracks, and BranchTracks for comprehensive view.',
+                example: `EXEC SelectBranchTracks @MinStudents = 10;`
+            },
+            {
+                name: 'SelectInstructors',
+                type: 'select',
+                category: 'Human Resources Queries',
+                description: 'Searches instructors by qualification keyword and salary range.',
+                parameters: [
+                    { name: '@Keyword', type: 'NVARCHAR(100)', default: 'NULL', description: 'Qualification search' },
+                    { name: '@MinSalary', type: 'DECIMAL(8,2)', default: 'NULL', description: 'Minimum salary' },
+                    { name: '@MaxSalary', type: 'DECIMAL(8,2)', default: 'NULL', description: 'Maximum salary' }
+                ],
+                usage: 'Filter instructors by qualifications and compensation.',
+                example: `EXEC SelectInstructors @Keyword = 'PhD', @MinSalary = 5000;`
+            },
+            {
+                name: 'SelectStudents',
+                type: 'select',
+                category: 'Human Resources Queries',
+                description: 'Retrieves students with optional status filtering.',
+                parameters: [
+                    { name: '@Status', type: 'NVARCHAR(MAX)', default: 'NULL', description: 'Status filter (Active/Graduated)' }
+                ],
+                usage: 'List students with enrollment details and status.',
+                example: `EXEC SelectStudents @Status = 'Active';`
+            },
+            {
+                name: 'SelectCourses',
+                type: 'select',
+                category: 'Course Queries',
+                description: 'Searches courses by title keyword and track assignment.',
+                parameters: [
+                    { name: '@TitleKeyword', type: 'NVARCHAR(200)', default: 'NULL', description: 'Title search' },
+                    { name: '@TrackId', type: 'INT', default: 'NULL', description: 'Track filter' }
+                ],
+                usage: 'Find courses within tracks with partial title matching.',
+                example: `EXEC SelectCourses @TitleKeyword = 'SQL';`
+            },
+            {
+                name: 'SelectStudentCourses',
+                type: 'select',
+                category: 'Academic Queries',
+                description: 'Lists student course enrollments with grade information.',
+                parameters: [
+                    { name: '@MinFinalGrade', type: 'DECIMAL(5,2)', default: 'NULL', description: 'Minimum grade filter' }
+                ],
+                usage: 'View student performance across courses with completion status.',
+                example: `EXEC SelectStudentCourses @MinFinalGrade = 60;`
+            },
+            {
+                name: 'SelectCourseInstructors',
+                type: 'select',
+                category: 'Academic Queries',
+                description: 'Shows instructor assignments to courses with role information.',
+                parameters: [
+                    { name: '@RoleFilter', type: 'NVARCHAR(MAX)', default: 'NULL', description: 'Role search filter' }
+                ],
+                usage: 'Track teaching assignments and instructor roles.',
+                example: `EXEC SelectCourseInstructors @RoleFilter = 'Lead';`
+            },
+            {
+                name: 'SelectExams',
+                type: 'select',
+                category: 'Exam Queries',
+                description: 'Retrieves exams with course details and filtering by title.',
+                parameters: [
+                    { name: '@TitleFilter', type: 'NVARCHAR(200)', default: 'NULL', description: 'Title search' }
+                ],
+                usage: 'List exams with metadata (duration, points, randomization).',
+                example: `EXEC SelectExams @TitleFilter = 'Final';`
+            },
+            {
+                name: 'SelectQuestions',
+                type: 'select',
+                category: 'Exam Queries',
+                description: 'Lists questions from exams with type filtering.',
+                parameters: [
+                    { name: '@TypeFilter', type: 'NVARCHAR(10)', default: 'NULL', description: 'Question type (MCQ/TF)' }
+                ],
+                usage: 'Browse question bank by type and exam.',
+                example: `EXEC SelectQuestions @TypeFilter = 'MCQ';`
+            },
+            {
+                name: 'SelectChoices',
+                type: 'select',
+                category: 'Exam Queries',
+                description: 'Retrieves answer choices for questions with correctness indicators.',
+                parameters: [
+                    { name: '@QuestionId', type: 'INT', default: 'NULL', description: 'Question filter' },
+                    { name: '@ExamId', type: 'INT', default: 'NULL', description: 'Exam filter' }
+                ],
+                usage: 'View answer options with correct answer marking.',
+                example: `EXEC SelectChoices @QuestionId = 5;`
+            },
+            {
+                name: 'SelectSubmissions',
+                type: 'select',
+                category: 'Grading Queries',
+                description: 'Lists exam submissions with timing and grading information.',
+                parameters: [
+                    { name: '@StudentId', type: 'INT', default: 'NULL', description: 'Student filter' }
+                ],
+                usage: 'Track student exam attempts and results.',
+                example: `EXEC SelectSubmissions @StudentId = 1;`
+            },
+            {
+                name: 'SelectStudentAnswers',
+                type: 'select',
+                category: 'Grading Queries',
+                description: 'Shows individual answers for a submission with point awards.',
+                parameters: [
+                    { name: '@SubmissionId', type: 'BIGINT', default: 'NULL', description: 'Submission filter' }
+                ],
+                usage: 'Detailed answer review for grading and analysis.',
+                example: `EXEC SelectStudentAnswers @SubmissionId = 1001;`
+            },
+
+            // UPDATE OPERATIONS
+            {
+                name: 'SP_UpdateBranch',
+                type: 'update',
+                category: 'Organizational Updates',
+                description: 'Updates branch information with optional field updates.',
+                parameters: [
+                    { name: '@BranchId', type: 'INT', description: 'Branch ID to update' },
+                    { name: '@Name', type: 'NVARCHAR(200)', default: 'NULL', description: 'New name' },
+                    { name: '@ManagerId', type: 'INT', default: 'NULL', description: 'New manager' },
+                    { name: '@IsActive', type: 'BIT', default: 'NULL', description: 'Active status' }
+                ],
+                usage: 'Partial update support - only specified fields are changed.',
+                example: `EXEC SP_UpdateBranch @BranchId = 1, @Name = 'Cairo Main Branch';`
+            },
+            {
+                name: 'SP_UpdateTrack',
+                type: 'update',
+                category: 'Organizational Updates',
+                description: 'Modifies track details including title and description.',
+                parameters: [
+                    { name: '@TrackId', type: 'INT', description: 'Track ID to update' },
+                    { name: '@Title', type: 'NVARCHAR(MAX)', default: 'NULL', description: 'New title' },
+                    { name: '@Description', type: 'NVARCHAR(MAX)', default: 'NULL', description: 'New description' },
+                    { name: '@IsActive', type: 'BIT', default: 'NULL', description: 'Active status' }
+                ],
+                usage: 'Update track information with null-safe field updates.',
+                example: `EXEC SP_UpdateTrack @TrackId = 1, @Title = 'Full Stack Development v2';`
+            },
+            {
+                name: 'SP_UpdateCourse',
+                type: 'update',
+                category: 'Course Updates',
+                description: 'Updates course details with business rule protection (prevents update if exams exist).',
+                parameters: [
+                    { name: '@CourseId', type: 'INT', description: 'Course ID to update' },
+                    { name: '@Title', type: 'NVARCHAR(200)', default: 'NULL', description: 'New title' },
+                    { name: '@CourseCode', type: 'NVARCHAR(MAX)', default: 'NULL', description: 'New code' },
+                    { name: '@IsActive', type: 'BIT', default: 'NULL', description: 'Active status' },
+                    { name: '@TrackId', type: 'INT', default: 'NULL', description: 'New track' }
+                ],
+                usage: 'Business rule: Cannot update course after exams are created.',
+                example: `EXEC SP_UpdateCourse @CourseId = 1, @Title = 'Advanced SQL Programming';`
+            },
+            {
+                name: 'SP_UpdateTopic',
+                type: 'update',
+                category: 'Course Updates',
+                description: 'Updates topic properties including order and required status.',
+                parameters: [
+                    { name: '@TopicId', type: 'INT', description: 'Topic ID to update' },
+                    { name: '@Title', type: 'NVARCHAR(MAX)', default: 'NULL', description: 'New title' },
+                    { name: '@Order', type: 'INT', default: 'NULL', description: 'New order' },
+                    { name: '@IsRequired', type: 'BIT', default: 'NULL', description: 'Required status' },
+                    { name: '@IsActive', type: 'BIT', default: 'NULL', description: 'Active status' }
+                ],
+                usage: 'Manage topic sequencing and requirements.',
+                example: `EXEC SP_UpdateTopic @TopicId = 1, @Order = 3;`
+            },
+            {
+                name: 'SP_UpdateInstructor',
+                type: 'update',
+                category: 'Human Resources Updates',
+                description: 'Updates instructor information without special restrictions.',
+                parameters: [
+                    { name: '@InstructorId', type: 'INT', description: 'Instructor ID' },
+                    { name: '@FirstName', type: 'NVARCHAR(100)', default: 'NULL', description: 'New first name' },
+                    { name: '@LastName', type: 'NVARCHAR(100)', default: 'NULL', description: 'New last name' },
+                    { name: '@BranchId', type: 'INT', default: 'NULL', description: 'New branch' }
+                ],
+                usage: 'Simple instructor profile updates.',
+                example: `EXEC SP_UpdateInstructor @InstructorId = 1, @FirstName = 'Mohamed';`
+            },
+            {
+                name: 'SP_UpdateStudent',
+                type: 'update',
+                category: 'Human Resources Updates',
+                description: 'Updates student information with business rule protection for track changes.',
+                parameters: [
+                    { name: '@StudentId', type: 'INT', description: 'Student ID' },
+                    { name: '@FirstName', type: 'NVARCHAR(100)', default: 'NULL', description: 'New first name' },
+                    { name: '@LastName', type: 'NVARCHAR(100)', default: 'NULL', description: 'New last name' },
+                    { name: '@TrackId', type: 'INT', default: 'NULL', description: 'New track' }
+                ],
+                usage: 'Business rule: Cannot change track after student has submissions.',
+                example: `EXEC SP_UpdateStudent @StudentId = 1, @LastName = 'Ahmed';`
+            },
+            {
+                name: 'SP_UpdateInstructorRoleInCourse',
+                type: 'update',
+                category: 'Academic Updates',
+                description: 'Changes instructor role for a specific course assignment.',
+                parameters: [
+                    { name: '@CourseId', type: 'INT', description: 'Course ID' },
+                    { name: '@InstructorId', type: 'INT', description: 'Instructor ID' },
+                    { name: '@Role', type: 'NVARCHAR(MAX)', description: 'New role' }
+                ],
+                usage: 'Update teaching role in course assignments.',
+                example: `EXEC SP_UpdateInstructorRoleInCourse @CourseId = 1, @InstructorId = 2, @Role = 'Assistant';`
+            },
+            {
+                name: 'SP_UpdateExam',
+                type: 'update',
+                category: 'Exam Updates',
+                description: 'Modifies exam metadata like title and duration.',
+                parameters: [
+                    { name: '@ExamId', type: 'INT', description: 'Exam ID' },
+                    { name: '@Title', type: 'NVARCHAR(200)', default: 'NULL', description: 'New title' },
+                    { name: '@Duration', type: 'INT', default: 'NULL', description: 'New duration' }
+                ],
+                usage: 'Update exam properties before publishing.',
+                example: `EXEC SP_UpdateExam @ExamId = 1, @Duration = 150;`
+            },
+            {
+                name: 'SP_UpdateQuestion',
+                type: 'update',
+                category: 'Exam Updates',
+                description: 'Updates question content and point values.',
+                parameters: [
+                    { name: '@QuestionId', type: 'INT', description: 'Question ID' },
+                    { name: '@Body', type: 'NVARCHAR(2000)', default: 'NULL', description: 'New question text' },
+                    { name: '@Points', type: 'INT', default: 'NULL', description: 'New point value' }
+                ],
+                usage: 'Modify question bank entries.',
+                example: `EXEC SP_UpdateQuestion @QuestionId = 1, @Points = 10;`
+            },
+            {
+                name: 'SP_UpdateChoice',
+                type: 'update',
+                category: 'Exam Updates',
+                description: 'Updates answer choice text and correctness indicator.',
+                parameters: [
+                    { name: '@ChoiceId', type: 'INT', description: 'Choice ID' },
+                    { name: '@Body', type: 'NVARCHAR(MAX)', default: 'NULL', description: 'New choice text' },
+                    { name: '@IsCorrect', type: 'BIT', default: 'NULL', description: 'Correct answer flag' }
+                ],
+                usage: 'Modify answer options for questions.',
+                example: `EXEC SP_UpdateChoice @ChoiceId = 1, @IsCorrect = 1;`
+            },
+
+            // DELETE OPERATIONS
+            {
+                name: 'SP_DeleteCourseById',
+                type: 'delete',
+                category: 'Course Deletion',
+                description: 'Deletes a course by ID with transaction safety.',
+                parameters: [
+                    { name: '@id', type: 'INT', description: 'Course ID to delete' }
+                ],
+                usage: 'Transaction-wrapped deletion with error handling.',
+                example: `EXEC SP_DeleteCourseById @id = 5;`
+            },
+            {
+                name: 'SP_DeleteExamById',
+                type: 'delete',
+                category: 'Exam Deletion',
+                description: 'Removes an exam by ID with rollback protection.',
+                parameters: [
+                    { name: '@id', type: 'INT', description: 'Exam ID to delete' }
+                ],
+                usage: 'Safe exam deletion with transaction management.',
+                example: `EXEC SP_DeleteExamById @id = 10;`
+            },
+            {
+                name: 'SP_DeleteInstructorById',
+                type: 'delete',
+                category: 'Human Resources Deletion',
+                description: 'Deletes an instructor record by ID.',
+                parameters: [
+                    { name: '@id', type: 'INT', description: 'Instructor ID' }
+                ],
+                usage: 'Remove instructor with transaction safety.',
+                example: `EXEC SP_DeleteInstructorById @id = 3;`
+            },
+            {
+                name: 'SP_DeleteInstructorInSpecificCourse',
+                type: 'delete',
+                category: 'Academic Deletion',
+                description: 'Removes instructor assignment from a specific course.',
+                parameters: [
+                    { name: '@CourseId', type: 'INT', description: 'Course ID' },
+                    { name: '@InstructorId', type: 'INT', description: 'Instructor ID' }
+                ],
+                usage: 'Unassign instructor from course teaching duties.',
+                example: `EXEC SP_DeleteInstructorInSpecificCourse @CourseId = 1, @InstructorId = 2;`
+            },
+            {
+                name: 'SP_DeleteQuestionById',
+                type: 'delete',
+                category: 'Exam Deletion',
+                description: 'Deletes a question from the question bank.',
+                parameters: [
+                    { name: '@id', type: 'INT', description: 'Question ID' }
+                ],
+                usage: 'Remove questions from bank or exams.',
+                example: `EXEC SP_DeleteQuestionById @id = 15;`
+            },
+            {
+                name: 'SP_DeleteStudentById',
+                type: 'delete',
+                category: 'Human Resources Deletion',
+                description: 'Removes a student record from the system.',
+                parameters: [
+                    { name: '@id', type: 'INT', description: 'Student ID' }
+                ],
+                usage: 'Delete student with transaction protection.',
+                example: `EXEC SP_DeleteStudentById @id = 25;`
+            },
+            {
+                name: 'SP_DeleteAllStudentsInSpecificCourse',
+                type: 'delete',
+                category: 'Academic Deletion',
+                description: 'Removes all student enrollments from a specific course.',
+                parameters: [
+                    { name: '@CourseCode', type: 'NVARCHAR(50)', description: 'Course code' }
+                ],
+                usage: 'Bulk unenrollment from course by code.',
+                example: `EXEC SP_DeleteAllStudentsInSpecificCourse @CourseCode = 'DB-301';`
+            },
+            {
+                name: 'SP_DeleteSubmissionById',
+                type: 'delete',
+                category: 'Grading Deletion',
+                description: 'Deletes an exam submission record.',
+                parameters: [
+                    { name: '@id', type: 'BIGINT', description: 'Submission ID' }
+                ],
+                usage: 'Remove submission with transaction safety.',
+                example: `EXEC SP_DeleteSubmissionById @id = 1001;`
+            },
+            {
+                name: 'SP_DeleteTopicById',
+                type: 'delete',
+                category: 'Course Deletion',
+                description: 'Removes a topic from a course.',
+                parameters: [
+                    { name: '@id', type: 'INT', description: 'Topic ID' }
+                ],
+                usage: 'Delete course topic with transaction management.',
+                example: `EXEC SP_DeleteTopicById @id = 8;`
+            },
+            {
+                name: 'SP_DeleteBranchById',
+                type: 'delete',
+                category: 'Organizational Deletion',
+                description: 'Deletes a branch by ID.',
+                parameters: [
+                    { name: '@id', type: 'INT', description: 'Branch ID' }
+                ],
+                usage: 'Remove branch location with transaction safety.',
+                example: `EXEC SP_DeleteBranchById @id = 2;`
+            },
+            {
+                name: 'SP_DeleteAllBranches',
+                type: 'delete',
+                category: 'Organizational Deletion',
+                description: 'Removes all branches from the system (dangerous operation).',
+                parameters: [],
+                usage: 'Complete branch cleanup - use with extreme caution.',
+                example: `EXEC SP_DeleteAllBranches;`
+            },
+            {
+                name: 'SP_DeleteTrackById',
+                type: 'delete',
+                category: 'Organizational Deletion',
+                description: 'Deletes a track by ID.',
+                parameters: [
+                    { name: '@id', type: 'INT', description: 'Track ID' }
+                ],
+                usage: 'Remove track with transaction protection.',
+                example: `EXEC SP_DeleteTrackById @id = 3;`
+            },
+            {
+                name: 'SP_DeleteAllTracksInSpecificBranch',
+                type: 'delete',
+                category: 'Organizational Deletion',
+                description: 'Removes all track assignments from a specific branch.',
+                parameters: [
+                    { name: '@BranchId', type: 'INT', description: 'Branch ID' }
+                ],
+                usage: 'Bulk deletion of branch-track relationships.',
+                example: `EXEC SP_DeleteAllTracksInSpecificBranch @BranchId = 1;`
+            },
+            {
+                name: 'SP_DeleteChoiceInSpecificQuestion',
+                type: 'delete',
+                category: 'Exam Deletion',
+                description: 'Deletes a specific answer choice from a question.',
+                parameters: [
+                    { name: '@Choice_id', type: 'INT', description: 'Choice ID' },
+                    { name: '@Question_Id', type: 'INT', description: 'Question ID' }
+                ],
+                usage: 'Remove specific answer option from question.',
+                example: `EXEC SP_DeleteChoiceInSpecificQuestion @Choice_id = 5, @Question_Id = 2;`
+            },
+
+            // SYSTEM FLOW OPERATIONS
+            {
+                name: 'AssignRandomQuestionsToAllStudents',
+                type: 'system',
+                category: 'Exam Assignment',
+                description: 'Assigns random questions from an exam to all eligible students with cursor-based processing.',
+                parameters: [
+                    { name: '@ExamId', type: 'INT', description: 'Exam ID' },
+                    { name: '@MCQCount', type: 'INT', default: '7', description: 'Number of MCQ questions' },
+                    { name: '@TrueFalseCount', type: 'INT', default: '3', description: 'Number of T/F questions' },
+                    { name: '@MaxStudents', type: 'INT', default: 'NULL', description: 'Limit for testing' }
+                ],
+                usage: 'Creates unique question sets per student in StudentQuestions table.',
+                example: `EXEC AssignRandomQuestionsToAllStudents 
+    @ExamId = 1,
+    @MCQCount = 10,
+    @TrueFalseCount = 5;`
+            },
+            {
+                name: 'GetAllAssignedExamsForStudent',
+                type: 'system',
+                category: 'Student Exam Retrieval',
+                description: 'Retrieves all assigned exams for a student with personalized question order.',
+                parameters: [
+                    { name: '@StudentId', type: 'INT', description: 'Student ID' }
+                ],
+                usage: 'Returns exam details with student-specific question ordering from StudentQuestions.',
+                example: `EXEC GetAllAssignedExamsForStudent @StudentId = 1;`
+            },
+            {
+                name: 'SubmitStudentExamAnswers',
+                type: 'system',
+                category: 'Exam Submission',
+                description: 'Processes student exam submission with validation and duplicate prevention.',
+                parameters: [
+                    { name: '@StudentId', type: 'INT', description: 'Student ID' },
+                    { name: '@ExamId', type: 'INT', description: 'Exam ID' },
+                    { name: '@DurationTakenSeconds', type: 'INT', default: 'NULL', description: 'Time taken' },
+                    { name: '@Answers', type: 'StudentAnswerWithChoicesType', description: 'Answer table' },
+                    { name: '@SubmissionId', type: 'BIGINT OUTPUT', description: 'Returns submission ID' }
+                ],
+                usage: 'Validates no duplicate submissions, stores answers, determines if corrective attempt.',
+                example: `DECLARE @Answers StudentAnswerWithChoicesType;
+DECLARE @SubId BIGINT;
+INSERT INTO @Answers VALUES (1, 3, NULL), (2, NULL, 1);
+EXEC SubmitStudentExamAnswers 
+    @StudentId = 1,
+    @ExamId = 1,
+    @DurationTakenSeconds = 5400,
+    @Answers = @Answers,
+    @SubmissionId = @SubId OUTPUT;`
+            },
+            {
+                name: 'EvaluateSubmissionAndUpdateGrades',
+                type: 'system',
+                category: 'Grading & Evaluation',
+                description: 'Evaluates submission answers, calculates grade, and updates StudentCourses if score improves.',
+                parameters: [
+                    { name: '@SubmissionId', type: 'BIGINT', description: 'Submission ID to evaluate' }
+                ],
+                usage: 'Auto-grades answers, updates submission grade, modifies StudentCourses only if better, sets status to Completed if grade >= 60.',
+                example: `EXEC EvaluateSubmissionAndUpdateGrades @SubmissionId = 1001;`
+            },
+            {
+                name: 'FindAvilableCourseAndExams',
+                type: 'system',
+                category: 'Instructor Dashboard',
+                description: 'Finds available courses and published exams for an instructor with question statistics.',
+                parameters: [
+                    { name: '@InstructorUserId', type: 'NVARCHAR(450)', description: 'AspNetUsers ID' }
+                ],
+                usage: 'Returns instructor courses with exam details and question type counts.',
+                example: `EXEC FindAvilableCourseAndExams @InstructorUserId = 'user-guid-123';`
+            }
+        ];
+
+        // State
+        let currentCategory = 'all';
+        let searchTerm = '';
+
+        // DOM Elements
+        const searchInput = document.getElementById('searchInput');
+        const categoryTabs = document.querySelectorAll('.category-tab');
+        const proceduresGrid = document.getElementById('proceduresGrid');
+        const modal = document.getElementById('procedureModal');
+        const modalClose = document.getElementById('modalClose');
+        const noResults = document.getElementById('noResults');
+
+        // Filter and Display
+        function displayProcedures() {
+            const filtered = procedures.filter(proc => {
+                const matchesCategory = currentCategory === 'all' || proc.type === currentCategory;
+                const matchesSearch = searchTerm === '' || 
+                    proc.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    proc.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    proc.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    proc.parameters.some(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()));
+                
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                proceduresGrid.style.display = 'none';
+                noResults.style.display = 'block';
+            } else {
+                proceduresGrid.style.display = 'grid';
+                noResults.style.display = 'none';
+                
+                proceduresGrid.innerHTML = filtered.map((proc, index) => `
+                    <div class="procedure-card" style="animation-delay: ${index * 0.05}s" onclick="showDetails(${procedures.indexOf(proc)})">
+                        <div class="procedure-header">
+                            <div class="procedure-name">${proc.name}</div>
+                            <div class="procedure-type ${proc.type}">${proc.type.toUpperCase()}</div>
+                        </div>
+                        <div class="procedure-description">${proc.description}</div>
+                        <div class="procedure-params">
+                            ${proc.parameters.slice(0, 3).map(p => `
+                                <div class="param-badge">${p.name}</div>
+                            `).join('')}
+                            ${proc.parameters.length > 3 ? `<div class="param-badge">+${proc.parameters.length - 3} more</div>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Show Modal
+        function showDetails(index) {
+            const proc = procedures[index];
+            
+            document.getElementById('modalTitle').textContent = proc.name;
+            document.getElementById('modalBody').innerHTML = `
+                <div class="detail-section">
+                    <div class="detail-label">Category</div>
+                    <div class="detail-value">${proc.category}</div>
+                </div>
+                
+                <div class="detail-section">
+                    <div class="detail-label">Description</div>
+                    <div class="detail-value">${proc.description}</div>
+                </div>
+                
+                <div class="detail-section">
+                    <div class="detail-label">Usage Notes</div>
+                    <div class="detail-value">${proc.usage}</div>
+                </div>
+                
+                <div class="detail-section">
+                    <div class="detail-label">Parameters</div>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Type</th>
+                                <th>Default</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${proc.parameters.map(p => `
+                                <tr>
+                                    <td>${p.name}</td>
+                                    <td>${p.type}</td>
+                                    <td>${p.default || '-'}</td>
+                                    <td>${p.description}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                
+                ${proc.example ? `
+                    <div class="detail-section">
+                        <div class="detail-label">Example Usage</div>
+                        <div class="code-block">
+                            <button class="copy-btn" onclick="copyCode(this, proc.example)">Copy</button>
+                            <pre>${escapeHtml(proc.example)}</pre>
+                        </div>
+                    </div>
+                ` : ''}
+                
+                ${sqlBodies[proc.name] ? `
+                    <div class="detail-section" style="border-top: 2px solid var(--color-border); padding-top: 2rem; margin-top: 2rem;">
+                        <div class="detail-label">Complete SQL Definition</div>
+                        <div class="code-block">
+                            <button class="copy-btn" onclick="copyCode(this, sqlBodies[proc.name])">Copy</button>
+                            <pre>${escapeHtml(sqlBodies[proc.name])}</pre>
+                        </div>
+                    </div>
+                ` : ''}
+            `;
+            
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Event Listeners
+        searchInput.addEventListener('input', (e) => {
+            searchTerm = e.target.value;
+            displayProcedures();
+        });
+
+        categoryTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                categoryTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentCategory = tab.dataset.category;
+                displayProcedures();
+            });
+        });
+
+        modalClose.addEventListener('click', () => {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+
+
+        function copyCode(btn, code) {
+            navigator.clipboard.writeText(code).then(() => {
+                const original = btn.textContent;
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = original;
+                    btn.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Copy failed:', err);
+            });
+        }
+
+        // Initialize
+        displayProcedures();
+    </script>
+</body>
+</html>
